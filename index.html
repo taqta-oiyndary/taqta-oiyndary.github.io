@@ -75,9 +75,16 @@ h2{font-size:clamp(24px,3vw,34px);font-weight:900;margin-bottom:6px;letter-spaci
 .cat i{font-style:normal;font-size:12px;font-weight:800;background:var(--line);border-radius:999px;padding:1px 7px;color:var(--soft)}
 .cat.on{background:var(--teal);border-color:var(--teal);color:#fff}.cat.on i{background:rgba(255,255,255,.25);color:#fff}
 .card.hide{display:none}
-@media (min-width:861px){.cats{flex-wrap:wrap;overflow:visible}}
+@media (min-width:861px){.cats{flex-wrap:wrap;overflow:visible}.catnow{display:none!important}}
+@media (max-width:860px){.cats{position:static;flex-wrap:wrap;overflow:visible;gap:7px;padding:4px 0}.cat{padding:7px 11px;font-size:14px;gap:5px}.cat i{font-size:11px;padding:0 6px}}
+.catnow{position:sticky;top:var(--hh,64px);z-index:5;display:none;align-items:center;gap:8px;margin:0 -4px;padding:8px 4px;background:var(--bg,#fdf6e7);border-bottom:2px solid var(--line)}
+.catnow.show{display:flex}
+.catnow button{font:inherit;font-weight:800;font-size:14px;border:2px solid var(--teal);background:#fff;color:var(--teal2);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.catnow .cur{background:var(--teal);color:#fff}
+.catnow .x{border-color:var(--line);color:var(--soft);padding:6px 10px}
 .card .more{flex-basis:100%;font-weight:700;color:var(--teal);text-decoration:none;font-size:14px}
 .price{font-weight:900;font-size:20px;margin-right:auto}
+.card .ft .price{flex-basis:100%}.card .ft .btn{flex:1 1 0;min-width:0;padding-left:10px;padding-right:10px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
 .step{background:var(--card);border:2px dashed #e3c79c;border-radius:18px;padding:22px}
 .step b{display:flex;align-items:center;gap:10px;font-size:19px;margin-bottom:6px}
@@ -99,6 +106,7 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
 footer a{font-weight:700}
 .fab{position:fixed;right:18px;bottom:18px;z-index:20;width:60px;height:60px;border-radius:50%;background:var(--wa);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 .fab svg{width:34px;height:34px}
+@media (max-width:600px){.fab{width:50px;height:50px;right:12px;bottom:12px}.fab svg{width:28px;height:28px}}
 /* game page */
 .gp{padding-top:34px;padding-bottom:10px;display:grid;grid-template-columns:1.25fr 1fr;gap:34px;align-items:start}
 .gal{display:grid;gap:12px}
@@ -132,10 +140,17 @@ else{var m=h.match(/demo\/([^/]+)\//);if(m)gtag('event','demo_open',{game:m[1],p
 function apply(){var c=(location.hash||'').slice(1),bar=document.querySelector('.cats');if(!bar)return;var ok=bar.querySelector('[data-cat="'+c+'"]');if(!ok)c='all';
  bar.querySelectorAll('.cat').forEach(function(a){a.classList.toggle('on',a.dataset.cat===c)});
  document.querySelectorAll('#catalog .card').forEach(function(k){k.classList.toggle('hide',c!=='all'&&(' '+k.dataset.c+' ').indexOf(' '+c+' ')<0)});
- var on=bar.querySelector('.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}}
+ var on=bar.querySelector('.on');if(on&&on.scrollIntoView&&getComputedStyle(bar).overflowX==='auto')try{on.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}try{now()}catch(e){}}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.cat');if(!a)return;e.preventDefault();history.replaceState(null,'','#'+a.dataset.cat);apply();
  var g=document.getElementById('games');if(g){var y=g.getBoundingClientRect().top+scrollY-(document.querySelector('header')||{offsetHeight:0}).offsetHeight;if(scrollY>y)scrollTo({top:y,behavior:'smooth'})}
  try{gtag('event','category_click',{cat:a.dataset.cat})}catch(x){}});
+function now(){var n=document.getElementById('catnow'),bar=document.querySelector('.cats');if(!n||!bar)return;var on=bar.querySelector('.on');
+ var sp=n.querySelector('span');if(on){var c=on.cloneNode(true),i=c.querySelector('i');if(i)i.remove();sp.innerHTML=c.innerHTML}var x=n.querySelector('.x');x.style.display=(on&&on.dataset.cat!=='all')?'':'none';
+ var r=bar.getBoundingClientRect(),g=document.getElementById('games'),gr=g?g.getBoundingClientRect():null;n.classList.toggle('show',r.bottom<(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||64)&&gr&&gr.bottom>200)}
+window.addEventListener('scroll',now,{passive:true});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#catnow button');if(!b)return;var bar=document.querySelector('.cats');
+ if(b.dataset.act==='all'){history.replaceState(null,'','#all');apply()}
+ var g=document.getElementById('games');if(g){var y=g.getBoundingClientRect().top+scrollY-(document.querySelector('header')||{offsetHeight:0}).offsetHeight;scrollTo({top:y,behavior:'smooth'})}});
 window.addEventListener('hashchange',apply);window.addEventListener('resize',setH);
 document.addEventListener('DOMContentLoaded',function(){setH();apply();var c=(location.hash||'').slice(1);if(c&&c!=='games'&&document.querySelector('[data-cat="'+c+'"]')){var g=document.getElementById('games');g&&g.scrollIntoView()}})})();
 
@@ -167,6 +182,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('.lang butt
 <section id="games"><div class="wrap">
  <h2><span data-l="kk">Ойындар мен бағдарламалар</span><span data-l="ru">Игры и программы</span></h2>
  <p class="sub"><span data-l="kk">«Сынап көру» — ойын браузерде ашылады, демо нұсқа. Тізім сақталмайды, экранда «ДЕМО» жазуы тұрады.</span><span data-l="ru">«Попробовать» — игра откроется в браузере, демо-версия. Список не сохраняется, на экране надпись «ДЕМО».</span></p>
+ <div class="catnow" id="catnow"><button class="cur" type="button" data-act="up">☰ <span></span> ▾</button><button class="x" type="button" data-act="all">✕ <span data-l="kk">Барлығы</span><span data-l="ru">Все</span></button></div>
  <nav class="cats" aria-label="cat"><a class="cat" href="#all" data-cat="all"><span data-l="kk">Барлығы</span><span data-l="ru">Все</span><i>18</i></a><a class="cat" href="#toptar" data-cat="toptar"><span data-l="kk">Топқа бөлу</span><span data-l="ru">Деление на группы</span><i>2</i></a><a class="cat" href="#shaqyru" data-cat="shaqyru"><span data-l="kk">Тақтаға шақыру</span><span data-l="ru">Вызов к доске</span><i>4</i></a><a class="cat" href="#sergitu" data-cat="sergitu"><span data-l="kk">Сергіту сәті</span><span data-l="ru">Физминутка</span><i>3</i></a><a class="cat" href="#tartip" data-cat="tartip"><span data-l="kk">Тәртіп</span><span data-l="ru">Дисциплина</span><i>1</i></a><a class="cat" href="#synyp" data-cat="synyp"><span data-l="kk">Сынып жетекшіге</span><span data-l="ru">Классному руководителю</span><i>2</i></a><a class="cat" href="#tarikh" data-cat="tarikh"><span data-l="kk">Тарих сабағына</span><span data-l="ru">На урок истории</span><i>5</i></a><a class="cat" href="#matem" data-cat="matem"><span data-l="kk">Математика</span><span data-l="ru">Математика</span><i>2</i></a><a class="cat" href="#geo" data-cat="geo"><span data-l="kk">География</span><span data-l="ru">География</span><i>1</i></a><a class="cat" href="#tegin" data-cat="tegin"><span data-l="kk">Тегін</span><span data-l="ru">Бесплатно</span><i>5</i></a><a class="cat" href="#jana" data-cat="jana"><span data-l="kk">Жаңа</span><span data-l="ru">Новинки</span><i>3</i></a></nav>
  <div class="grid" id="catalog"><article class="card" data-g="kim-kimmen" data-c="toptar shaqyru">
  <a class="sh" href="games/kim-kimmen.html"><img src="img/kim-kimmen-1.webp" alt="Кім кіммен?" loading="lazy"><img class="ic" src="img/kim-kimmen-icon.webp" alt=""></a>
