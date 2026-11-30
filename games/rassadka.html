@@ -163,7 +163,7 @@ window.addEventListener('hashchange',apply);window.addEventListener('resize',set
 document.addEventListener('DOMContentLoaded',function(){setH();apply();var c=(location.hash||'').slice(1);if(c&&c!=='games'&&document.querySelector('[data-cat="'+c+'"]')){var g=document.getElementById('games');g&&g.scrollIntoView()}})})();
 
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-ru]');if(!a)return;if(!a.dataset.kk)a.dataset.kk=a.getAttribute('href');a.setAttribute('href',document.documentElement.lang==='ru'?a.dataset.ru:a.dataset.kk)},true);
-(function(){var k='site-lang',l;try{l=localStorage.getItem(k)}catch(e){}
+(function(){var k='site-lang',l,m=/[?&](ru|kk)\b/.exec(location.search);try{if(m)localStorage.setItem(k,m[1]);l=localStorage.getItem(k)}catch(e){}if(m)l=m[1];
 if(l!=='kk'&&l!=='ru')l=(navigator.language||'').slice(0,2)==='ru'?'ru':'kk';document.documentElement.lang=l;
 document.addEventListener('click',function(e){var b=e.target.closest('.lang button');if(!b)return;document.documentElement.lang=b.dataset.v;try{localStorage.setItem(k,b.dataset.v)}catch(e){}});})();
 </script>
