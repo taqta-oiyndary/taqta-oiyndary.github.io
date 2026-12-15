@@ -118,5 +118,45 @@
  {
   "id": "zan-11",
   "built": "2026-12-10"
+ },
+ {
+  "id": "8bit-bomber",
+  "built": "2026-12-15"
+ },
+ {
+  "id": "8bit-tanki",
+  "built": "2026-12-15"
+ },
+ {
+  "id": "8bit-mayak",
+  "built": "2026-12-15"
+ },
+ {
+  "id": "8bit-storozh",
+  "built": "2026-12-15"
+ },
+ {
+  "id": "8bit-vodolaz",
+  "built": "2026-12-15"
+ },
+ {
+  "id": "8bit-skalolaz",
+  "built": "2026-12-15"
+ },
+ {
+  "id": "8bit-lift",
+  "built": "2026-12-15"
+ },
+ {
+  "id": "8bit-yaitsa",
+  "built": "2026-12-15"
+ },
+ {
+  "id": "8bit-gonki",
+  "built": "2026-12-15"
+ },
+ {
+  "id": "8bit-cirk",
+  "built": "2026-12-15"
  }
 ]
