@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Шырша LIVE · нұсқаулық · Тақта ойындары</title>
+<meta name="description" content="Қонақтар QR арқылы фото жібереді, мұғалім тексереді, фото тақтадағы шыршаға шар болып ілінеді. Толық нұсқаулық: кіру, шырша құру, QR, тексеру, слайд-шоу, PNG/ZIP, ата-ана келісімі, фотоларды жою. · Гости отправляют фото по QR, учитель проверяет, фото становится шаром на ёлке на доске. Полная инструкция: вход, создание ёлки, QR, модерация, слайд-шоу, PNG/ZIP, согласие родителей, удаление фото.">
+<link rel="canonical" href="https://taqta.app/nuskaulyk/shyrsha-live.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://taqta.app/nuskaulyk/shyrsha-live.html">
+<meta property="og:site_name" content="Тақта ойындары">
+<meta property="og:title" content="Шырша LIVE · нұсқаулық · Тақта ойындары">
+<meta property="og:description" content="Қонақтар QR арқылы фото жібереді, мұғалім тексереді, фото тақтадағы шыршаға шар болып ілінеді. Толық нұсқаулық: кіру, шырша құру, QR, тексеру, слайд-шоу, PNG/ZIP, ата-ана келісімі, фотоларды жою.">
+<meta property="og:image" content="https://taqta.app/img/og.jpg?v=2">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/favicon.png">
+<style>
+:root{--ink:#3b2412;--soft:#7a5a40;--bg:#fdf6e7;--card:#fffdf7;--teal:#1f8a84;--teal2:#16706b;--or:#f08a24;--or2:#d96f0b;--line:#ead9bd;--wa:#25d366}
+*{box-sizing:border-box;margin:0;padding:0}
+html[lang=kk] [data-l=ru],html[lang=ru] [data-l=kk]{display:none!important}
+body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:10;background:rgba(253,246,231,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hb{display:flex;align-items:center;gap:14px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:900;font-size:20px;letter-spacing:.2px}
+.logo i{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--teal),#2fb3a8);display:grid;place-items:center;color:#fff;font-style:normal;font-size:20px;box-shadow:0 3px 0 var(--teal2)}
+.logo small{display:block;font-weight:600;font-size:12px;color:var(--soft);line-height:1.1}
+nav{margin-left:auto;display:flex;align-items:center;gap:18px;font-weight:700;font-size:15px}
+nav a{text-decoration:none;color:var(--soft)}nav a:hover{color:var(--ink)}
+.lang{display:flex;border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:none;font-weight:800;font-size:13px;font-family:inherit;padding:6px 11px;cursor:pointer;color:var(--soft)}
+html[lang=kk] .lang [data-v=kk],html[lang=ru] .lang [data-v=ru]{background:var(--teal);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 20px;font-weight:800;font-size:16px;line-height:1.1;font-family:inherit;text-decoration:none;cursor:pointer;color:#fff;background:var(--or);box-shadow:0 4px 0 var(--or2);transition:transform .1s,filter .1s;white-space:nowrap}
+.btn svg{width:1.25em;height:1.25em;flex:none}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--or2)}
+@media (hover:hover){.btn:hover{filter:brightness(1.07)}}
+.btn.t{background:var(--teal);box-shadow:0 4px 0 var(--teal2)}
+.btn.wa{background:var(--wa);box-shadow:0 4px 0 #1aa34f}
+.btn.tg{background:#2aa3df;box-shadow:0 4px 0 #1b7fb0}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn.sm{padding:9px 14px;font-size:14px;border-radius:12px}
+.hero{padding-top:56px;padding-bottom:34px;display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(30px,4.4vw,50px);line-height:1.08;font-weight:900;letter-spacing:-.5px}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero p{margin:16px 0 24px;font-size:18px;color:var(--soft);max-width:34em}
+.hero .row{display:flex;gap:12px;flex-wrap:wrap}
+.hero .pic{position:relative}
+.hero .pic img{width:100%;border-radius:18px;box-shadow:0 18px 40px rgba(59,36,18,.22);display:block;aspect-ratio:16/9;object-fit:cover}
+.hero .pic img+img{position:absolute;width:56%;right:-14px;bottom:-26px;border:5px solid #fff;transform:rotate(3deg)}
+.facts{display:flex;gap:22px;flex-wrap:wrap;margin-top:26px;font-weight:700;color:var(--soft);font-size:15px}
+.facts b{color:var(--ink)}
+section{padding:40px 0}
+h2{font-size:clamp(24px,3vw,34px);font-weight:900;margin-bottom:6px;letter-spacing:-.3px}
+.sub{color:var(--soft);margin-bottom:24px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 0 var(--line)}
+.card .sh{position:relative;display:block;aspect-ratio:16/9;background:#eee;overflow:hidden}
+.card .sh img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+@media (hover:hover){.card:hover .sh img{transform:scale(1.03)}}
+.card .sh img.ic{width:62px;height:62px;object-fit:cover;transform:none}
+.card .ic{position:absolute;left:12px;bottom:-26px;width:62px;height:62px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.2);background:#fff}
+.card .bd{padding:32px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:22px;font-weight:900;line-height:1.15}
+.card h3 a{text-decoration:none}
+.card p{color:var(--soft);font-size:15px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12.5px;font-weight:800;color:var(--teal2);background:#e3f4f2;border-radius:999px;padding:3px 10px}
+.tag.w{color:#8a4b0b;background:#fdebd3}
+.card .ft{margin-top:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:6px}
+.cats{position:sticky;top:var(--hh,64px);z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 2px;margin:0 0 14px;background:var(--bg,#fdf6e7);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);font-weight:800;font-size:15px;text-decoration:none;white-space:nowrap}
+.cat i{font-style:normal;font-size:12px;font-weight:800;background:var(--line);border-radius:999px;padding:1px 7px;color:var(--soft)}
+.cat.on{background:var(--teal);border-color:var(--teal);color:#fff}.cat.on i{background:rgba(255,255,255,.25);color:#fff}
+.card.hide{display:none}
+@media (min-width:861px){.cats{flex-wrap:wrap;overflow:visible}.catnow{display:none!important}}
+@media (max-width:860px){.cats{position:static;flex-wrap:wrap;overflow:visible;gap:7px;padding:4px 0}.cat{padding:7px 11px;font-size:14px;gap:5px}.cat i{font-size:11px;padding:0 6px}}
+.catnow{position:sticky;top:var(--hh,64px);z-index:5;display:none;align-items:center;gap:8px;margin:0 -4px;padding:8px 4px;background:var(--bg,#fdf6e7);border-bottom:2px solid var(--line)}
+.catnow.show{display:flex}
+.catnow button{font:inherit;font-weight:800;font-size:14px;border:2px solid var(--teal);background:#fff;color:var(--teal2);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.catnow .cur{background:var(--teal);color:#fff}
+.catnow .x{border-color:var(--line);color:var(--soft);padding:6px 10px}
+.catpop{position:absolute;left:0;right:0;top:100%;display:flex;flex-wrap:wrap;gap:7px;padding:12px;background:var(--card,#fffdf7);border:2px solid var(--line);border-radius:0 0 18px 18px;box-shadow:0 12px 24px rgba(0,0,0,.18);max-height:70vh;overflow:auto}
+.catpop .cat{padding:7px 11px;font-size:14px}
+.card .more{flex-basis:100%;font-weight:700;color:var(--teal);text-decoration:none;font-size:14px}
+.price{font-weight:900;font-size:20px;margin-right:auto}
+.card .ft .price{flex-basis:100%}.card .ft .btn{flex:1 1 0;min-width:0;padding-left:10px;padding-right:10px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.step{background:var(--card);border:2px dashed #e3c79c;border-radius:18px;padding:22px}
+.step b{display:flex;align-items:center;gap:10px;font-size:19px;margin-bottom:6px}
+.step b::before{counter-increment:s;content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
+.step p{color:var(--soft)}
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.pc{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:8px}
+.pc.hot{border-color:var(--teal);box-shadow:0 0 0 4px #cfeeea}
+.pc .v{font-size:32px;font-weight:900}
+.pc p{color:var(--soft);flex:1}
+.faq details{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:10px}
+.faq summary{font-weight:800;cursor:pointer;font-size:17px}
+.faq details p{margin-top:8px;color:var(--soft)}
+.cta{background:linear-gradient(135deg,var(--teal),#2aa59b);color:#fff;border-radius:24px;padding:34px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.cta h2{color:#fff}.cta p{opacity:.92;font-size:17px}
+.cta .row{margin-left:auto;display:flex;gap:12px;flex-wrap:wrap}
+footer{padding:30px 0 90px;color:var(--soft);font-size:14px}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+footer a{font-weight:700}
+.fab{position:fixed;right:18px;bottom:18px;z-index:20;width:60px;height:60px;border-radius:50%;background:var(--wa);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.fab svg{width:34px;height:34px}
+@media (max-width:600px){.fab{width:50px;height:50px;right:12px;bottom:12px}.fab svg{width:28px;height:28px}}
+/* game page */
+.gp{padding-top:34px;padding-bottom:10px;display:grid;grid-template-columns:1.25fr 1fr;gap:34px;align-items:start}
+.gal{display:grid;gap:12px}
+.gal img{width:100%;border-radius:16px;display:block;box-shadow:0 10px 26px rgba(59,36,18,.18)}
+.gh{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.gh img{width:72px;height:72px;border-radius:50%;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.gh h1{font-size:clamp(28px,3.6vw,42px);font-weight:900;line-height:1.05}
+.lead{font-size:18px;color:var(--soft);margin:8px 0 16px}
+ul.pts{list-style:none;display:grid;gap:9px;margin:16px 0 20px}
+ul.pts li{padding-left:30px;position:relative;font-size:16.5px}
+ul.pts li::before{content:"";position:absolute;left:0;top:.2em;width:20px;height:20px;border-radius:50%;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat}
+.buy{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px}
+.buy .price{font-size:28px}
+.pay{margin-top:16px;background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:12px 16px;color:var(--soft);font-size:15px}.pay b{color:var(--ink)}
+.note{font-size:14px;color:var(--soft)}
+.ins{padding-top:30px}.ins video{width:100%;max-width:960px;border-radius:16px;display:block;background:#000;box-shadow:0 10px 26px rgba(59,36,18,.2)}
+.dl{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 8px}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));gap:14px;margin-top:18px}
+.cg a{display:block;border-radius:12px;overflow:hidden;border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}.cg img{width:100%;display:block}
+.back{display:inline-block;margin-top:18px;font-weight:700;color:var(--soft)}
+@media (max-width:860px){.hero,.gp{grid-template-columns:1fr}.hero .pic img+img{display:none}.steps,.prices{grid-template-columns:1fr}nav .hm{display:none}.cta .row{margin-left:0}}
+@media (max-width:400px){.logo{font-size:16px;white-space:nowrap;gap:8px}.lang button{padding:5px 8px}.logo small{display:none}.logo i{width:32px;height:32px}}
+</style>
+<style>
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 22px}
+.toc a{font-weight:800;font-size:14px;text-decoration:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px}
+.ins .shot{width:100%;max-width:960px;border-radius:16px;display:block;box-shadow:0 10px 26px rgba(59,36,18,.2);margin:6px 0 8px}
+.ins .cap{color:var(--soft);font-size:14px;margin-bottom:10px}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;counter-reset:q;margin:18px 0 8px;max-width:960px}
+.quick div{background:var(--card);border:2px dashed #e3c79c;border-radius:16px;padding:14px;font-weight:700}
+.quick div::before{counter-increment:q;content:counter(q);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--or);color:#fff;margin-right:8px;font-size:15px}
+.ins .sec{max-width:860px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px 24px;margin:18px 0;scroll-margin-top:80px}
+.ins .sec h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.ins .sec h2 i{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:16px}
+.ins .sec h3{font-size:19px;margin:16px 0 6px}
+.ins .sec p,.ins .sec li{font-size:16.5px}
+.ins .sec p+p,.ins .sec ul,.ins .sec ol{margin-top:8px}
+.ins .sec ul,.ins .sec ol{padding-left:22px}.ins .sec li{margin:5px 0}
+.note,.warn{border-radius:12px;padding:10px 14px;margin-top:12px!important}
+.note{background:#e3f4f2}.warn{background:#fdebd3}
+.todo{background:#fff3a8;border:2px dashed #d9b800;border-radius:12px;padding:10px 14px;margin-top:12px;font-weight:700}
+.blank{background:#fff;border:2px solid #333;border-radius:6px;padding:22px 26px;margin-top:14px;color:#111;line-height:1.9}
+.blank h3{text-align:center;margin:0 0 10px!important}
+.faq details{border-top:2px solid var(--line);padding:10px 0}
+.faq summary{font-weight:800;cursor:pointer;font-size:17px}
+.faq details p{margin-top:6px;color:var(--soft)}
+@media (max-width:600px){.ins .sec{padding:16px}.blank{padding:14px;line-height:1.7;font-size:14px}}
+@media print{body.pb header,body.pb footer,body.pb .fab,body.pb main>.wrap>*:not(#kelisim){display:none!important}
+ body.pb #kelisim>*:not(.blank){display:none!important}body.pb #kelisim{border:0;padding:0;box-shadow:none}body.pb .blank{border:0}}
+</style>
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-R2QV8DSRJN"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-R2QV8DSRJN');
+document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'',g=(a.closest('[data-g]')||document.body).getAttribute('data-g')||'';
+if(h.indexOf('wa.me')>=0)gtag('event','whatsapp_click',{game:g,place:a.className||'link',page:location.pathname});
+else{var m=h.match(/demo\/([^/]+)\//);if(m)gtag('event','demo_open',{game:m[1],page:location.pathname})}});</script>
+
+<script>
+(function(){function setH(){var h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}
+function apply(){var c=(location.hash||'').slice(1),bar=document.querySelector('.cats');if(!bar)return;var ok=bar.querySelector('[data-cat="'+c+'"]');if(!ok)c='all';
+ bar.querySelectorAll('.cat').forEach(function(a){a.classList.toggle('on',a.dataset.cat===c)});
+ document.querySelectorAll('#catalog .card').forEach(function(k){k.classList.toggle('hide',c!=='all'&&(' '+k.dataset.c+' ').indexOf(' '+c+' ')<0)});
+ var on=bar.querySelector('.on');if(on&&on.scrollIntoView&&getComputedStyle(bar).overflowX==='auto')try{on.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}try{now()}catch(e){}}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.cat');if(!a)return;e.preventDefault();var pop=a.closest('.catpop');if(pop)closePop();if(a.classList.contains('on'))return;history.replaceState(null,'','#'+a.dataset.cat);apply();
+ var hh=(document.querySelector('header')||{offsetHeight:0}).offsetHeight;
+ if(pop){var k=document.querySelector('#catalog .card:not(.hide)');if(k)scrollTo({top:k.getBoundingClientRect().top+scrollY-hh-64,behavior:'smooth'})}
+ else{var g=document.getElementById('games');if(g){var y=g.getBoundingClientRect().top+scrollY-hh;if(scrollY>y)scrollTo({top:y,behavior:'smooth'})}}
+ try{gtag('event','category_click',{cat:a.dataset.cat})}catch(x){}});
+function now(){var n=document.getElementById('catnow'),bar=document.querySelector('.cats');if(!n||!bar)return;var on=bar.querySelector('.on');
+ var sp=n.querySelector('span');if(on){var c=on.cloneNode(true),i=c.querySelector('i');if(i)i.remove();sp.innerHTML=c.innerHTML}var x=n.querySelector('.x');x.style.display=(on&&on.dataset.cat!=='all')?'':'none';
+ var r=bar.getBoundingClientRect(),g=document.getElementById('games'),gr=g?g.getBoundingClientRect():null;n.classList.toggle('show',r.bottom<(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||64)&&gr&&gr.bottom>200)}
+window.addEventListener('scroll',now,{passive:true});
+function closePop(){var p=document.querySelector('.catpop');if(p)p.remove()}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#catnow button');
+ if(!b){if(!(e.target.closest&&e.target.closest('.catpop')))closePop();return}
+ if(b.dataset.act==='all'){closePop();history.replaceState(null,'','#all');apply();var g=document.getElementById('games');if(g){var y=g.getBoundingClientRect().top+scrollY-(document.querySelector('header')||{offsetHeight:0}).offsetHeight;scrollTo({top:y,behavior:'smooth'})}return}
+ if(document.querySelector('.catpop')){closePop();return}
+ var p=document.createElement('div');p.className='catpop';p.innerHTML=document.querySelector('.cats').innerHTML;document.getElementById('catnow').appendChild(p)});
+window.addEventListener('hashchange',apply);window.addEventListener('resize',setH);
+document.addEventListener('DOMContentLoaded',function(){setH();apply();var c=(location.hash||'').slice(1);if(c&&c!=='games'&&document.querySelector('[data-cat="'+c+'"]')){var g=document.getElementById('games');g&&g.scrollIntoView()}})})();
+
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-ru]');if(!a)return;if(!a.dataset.kk)a.dataset.kk=a.getAttribute('href');a.setAttribute('href',document.documentElement.lang==='ru'?a.dataset.ru:a.dataset.kk)},true);
+(function(){var k='site-lang',l,m=/[?&](ru|kk)\b/.exec(location.search);try{if(m)localStorage.setItem(k,m[1]);l=localStorage.getItem(k)}catch(e){}if(m)l=m[1];
+if(l!=='kk'&&l!=='ru')l=(navigator.language||'').slice(0,2)==='ru'?'ru':'kk';document.documentElement.lang=l;
+document.addEventListener('click',function(e){var b=e.target.closest('.lang button');if(!b)return;document.documentElement.lang=b.dataset.v;try{localStorage.setItem(k,b.dataset.v)}catch(e){}});})();
+</script>
+</head>
+<body>
+<header><div class="wrap hb">
+ <a class="logo" href="../index.html"><i>▦</i><span>Тақта ойындары<small><span data-l="kk">интерактивті тақтаға</span><span data-l="ru">для интерактивной доски</span></small></span></a>
+ <nav><a class="hm" href="../index.html#games"><span data-l="kk">Ойындар</span><span data-l="ru">Игры</span></a><a class="hm" href="../index.html#order"><span data-l="kk">Тапсырыс</span><span data-l="ru">На заказ</span></a><a class="hm" href="../index.html#price"><span data-l="kk">Бағасы</span><span data-l="ru">Цены</span></a><a class="hm" href="../index.html#faq"><span data-l="kk">Сұрақтар</span><span data-l="ru">Вопросы</span></a>
+ <div class="lang"><button data-v="kk">ҚАЗ</button><button data-v="ru">РУС</button></div></nav>
+</div></header>
+
+<main data-g="shyrsha-live"><div class="wrap ins">
+ <div class="gh"><h1>🎄 <span data-l="kk">Шырша LIVE · нұсқаулық</span><span data-l="ru">Шырша LIVE · инструкция</span></h1></div>
+ <p class="lead"><span data-l="kk">Қонақтар QR арқылы фото жібереді, мұғалім тексереді, фото тақтадағы шыршаға шар болып ілінеді. Тілді жоғарыдан ауыстырыңыз: ҚАЗ / РУС.</span><span data-l="ru">Гости отправляют фото по QR, учитель проверяет, фото становится шаром на ёлке на доске. Язык переключается вверху: ҚАЗ / РУС.</span></p>
+ <img class="shot" src="shyrsha-live/ekran.webp" alt="" width="1200" height="450"><p class="cap"><span data-l="kk">Сол жақта — тақтадағы экран, ортада — мұғалімнің «Басқару» беті, оң жақта — қонақтың телефоны</span><span data-l="ru">Слева — экран на доске, в центре — «Управление» у учителя, справа — телефон гостя</span></p>
+ <div class="quick"><div><span data-l="kk">Телефонда кодпен кіріңіз</span><span data-l="ru">Войдите по коду с телефона</span></div><div><span data-l="kk">Шырша құрыңыз</span><span data-l="ru">Создайте ёлку</span></div><div><span data-l="kk">Тақтада 6 санды енгізіңіз</span><span data-l="ru">На доске введите 6 цифр</span></div><div><span data-l="kk">Қонақтар QR сканерлейді</span><span data-l="ru">Гости сканируют QR</span></div><div><span data-l="kk">Телефоннан мақұлдаңыз</span><span data-l="ru">Одобряйте с телефона</span></div></div>
+ <p><a class="btn t" href="https://live.taqta.app" target="_blank" rel="noopener"><span data-l="kk">live.taqta.app ашу</span><span data-l="ru">Открыть live.taqta.app</span></a></p>
+ <div class="toc"><a href="#ne"><span data-l="kk">Бұл не және не керек</span><span data-l="ru">Что это и что нужно</span></a><a href="#kiru"><span data-l="kk">Кодпен кіру</span><span data-l="ru">Вход по коду</span></a><a href="#qur"><span data-l="kk">Шырша құру және «Адам саны»</span><span data-l="ru">Создание ёлки и «Адам саны»</span></a><a href="#taqta"><span data-l="kk">Шыршаны тақтаға шығару</span><span data-l="ru">Ёлка на доску</span></a><a href="#qr"><span data-l="kk">Қонақтар фото қалай жібереді</span><span data-l="ru">Как гости отправляют фото</span></a><a href="#tekseru"><span data-l="kk">Тексеру (модерация)</span><span data-l="ru">Проверка (модерация)</span></a><a href="#ekran"><span data-l="kk">Тақтадағы экран</span><span data-l="ru">Экран на доске</span></a><a href="#saqtau"><span data-l="kk">Сақтау: PNG, ZIP, шырша суреті</span><span data-l="ru">Сохранить: PNG, ZIP, картинка ёлки</span></a><a href="#kelisim"><span data-l="kk">Ата-ананың келісімі</span><span data-l="ru">Согласие родителей</span></a><a href="#zhoiu"><span data-l="kk">Мерекеден кейін: фотоларды жою</span><span data-l="ru">После праздника: удаление фото</span></a><a href="#faq"><span data-l="kk">Сұрақтар</span><span data-l="ru">Вопросы</span></a></div>
+<section class="sec" id="ne"><h2><i>1</i><span data-l="kk">Бұл не және не керек</span><span data-l="ru">Что это и что нужно</span></h2><div data-l="kk">
+<p>«Шырша LIVE» — мерекеге арналған тірі шырша. Тақтада шырша мен QR код тұрады. Қонақтар (оқушылар, ата-аналар) телефонмен QR кодты сканерлеп, фото мен тілек жібереді. Мұғалім телефоннан тексеріп, мақұлдайды — фото шыршаға шар болып ілінеді.</p>
+<ul>
+<li><b>Тақта немесе үлкен экран</b> — интернетке қосылған, браузері бар (Chrome ұсынылады).</li>
+<li><b>Мұғалімнің телефоны</b> — басқару үшін.</li>
+<li><b>Қонақтардың телефоны</b> — кез келген, бағдарлама орнатудың қажеті жоқ. Мектеп Wi-Fi-ы да, мобильді интернет те жарайды.</li>
+<li><b>Жеке код</b> — сатып алғаннан кейін WhatsApp-қа жіберіледі.</li>
+</ul>
+<p class="note">Мекенжай: <a href="https://live.taqta.app" target="_blank" rel="noopener"><b>live.taqta.app</b></a>. Фотолар Қазақстандағы серверде сақталады.</p>
+</div><div data-l="ru">
+<p>«Шырша LIVE» — живая ёлка для праздника. На доске ёлка и QR-код. Гости (ученики, родители) сканируют QR телефоном и отправляют фото с пожеланием. Учитель проверяет с телефона и одобряет — фото становится шаром на ёлке.</p>
+<ul>
+<li><b>Доска или большой экран</b> с интернетом и браузером (лучше Chrome).</li>
+<li><b>Телефон учителя</b> — для управления.</li>
+<li><b>Телефоны гостей</b> — любые, ничего устанавливать не нужно. Подходит и школьный Wi-Fi, и мобильный интернет.</li>
+<li><b>Персональный код</b> — приходит в WhatsApp после покупки.</li>
+</ul>
+<p class="note">Адрес: <a href="https://live.taqta.app" target="_blank" rel="noopener"><b>live.taqta.app</b></a>. Фото хранятся на сервере в Казахстане.</p>
+</div></section>
+<section class="sec" id="kiru"><h2><i>2</i><span data-l="kk">Кодпен кіру</span><span data-l="ru">Вход по коду</span></h2><div data-l="kk">
+<ol>
+<li>Телефонда <b>live.taqta.app</b> ашыңыз.</li>
+<li>«Ұйымдастырушыға кіру» бөлімінде WhatsApp-тағы кодты жазыңыз (мысалы, <b>ABCD-EF23</b>) да, <b>«Кіру»</b> басыңыз. Бас әріп, кіші әріп, бос орын және сызықша маңызды емес.</li>
+<li>«Шыршаларым» беті ашылады: мұнда жаңа шырша құрасыз және бұрынғыларын көресіз.</li>
+</ol>
+<ul>
+<li>Бір код — бір белсенді шырша. Мерекені аяқтаған соң сол кодпен келесісін құра аласыз.</li>
+<li>Код <b>2027 жылғы 20 қаңтарға дейін</b> (қоса алғанда) жұмыс істейді.</li>
+<li>Кодты оқушыларға бермеңіз: код арқылы фотоларды басқаруға болады.</li>
+<li>«Кодты тексеріңіз» шықса — код қате терілген. Әріптерді қайта салыстырыңыз.</li>
+<li>Бір құрылғыдан 20 рет қате енгізілсе, кіру 10 минутқа жабылады («Тым көп әрекет»).</li>
+</ul>
+</div><div data-l="ru">
+<ol>
+<li>Откройте <b>live.taqta.app</b> на телефоне.</li>
+<li>В блоке «Вход организатора» введите код из WhatsApp (например, <b>ABCD-EF23</b>) и нажмите <b>«Войти»</b>. Большие или маленькие буквы, пробелы и дефис не важны.</li>
+<li>Откроется страница «Мои ёлки»: здесь вы создаёте новую ёлку и видите прошлые.</li>
+</ol>
+<ul>
+<li>Один код — одна активная ёлка. После завершения праздника тем же кодом можно создать следующую.</li>
+<li>Код действует <b>до 20 января 2027 года</b> включительно.</li>
+<li>Не давайте код ученикам: по нему можно управлять фотографиями.</li>
+<li>«Проверьте код доступа» — код набран с ошибкой. Сверьте буквы ещё раз.</li>
+<li>После 20 неверных попыток с одного устройства вход закрывается на 10 минут («Слишком много попыток»).</li>
+</ul>
+</div></section>
+<section class="sec" id="qur"><h2><i>3</i><span data-l="kk">Шырша құру және «Адам саны»</span><span data-l="ru">Создание ёлки и «Адам саны»</span></h2><div data-l="kk">
+<ol>
+<li><b>«Мереке атауы»</b> — мысалы, «5 «Ә» сыныбының жаңа жылы». Атау басқару бетінде көрінеді.</li>
+<li><b>«Адам саны»</b> — мерекеге шамамен қанша адам фото жібереді. Шарлардың өлшемі осы санға қарай есептеледі: адам аз болса — шарлар үлкен, көп болса — кішірек, бәрі шыршаға сияды.</li>
+<li><b>«Шырша құру»</b> басыңыз. Шырша тізімде пайда болады, жанында «Басқару» және «Экран» сілтемелері.</li>
+</ol>
+<p class="note">«Адам санын» кейін де өзгертуге болады: «Басқару» → «Адам саны» → <b>«Сақтау»</b>. Мысалы, ата-аналар да келсе, санды көбейтіңіз — шарлар кішірейіп, бәріне орын жетеді.</p>
+</div><div data-l="ru">
+<ol>
+<li><b>«Название праздника»</b> — например, «Новый год 5 «Б» класса». Название видно в управлении.</li>
+<li><b>«Сколько гостей» (Адам саны)</b> — примерно сколько человек пришлют фото. От этого числа зависит размер шаров: гостей мало — шары крупные, много — помельче, и все помещаются на ёлке.</li>
+<li>Нажмите <b>«Создать ёлку»</b>. Ёлка появится в списке, рядом ссылки «Управление» и «Экран».</li>
+</ol>
+<p class="note">Число можно поменять позже: «Управление» → «Сколько гостей» → <b>«Сохранить»</b>. Например, если пришли и родители, увеличьте число — шары станут меньше, и места хватит всем.</p>
+</div></section>
+<section class="sec" id="taqta"><h2><i>4</i><span data-l="kk">Шыршаны тақтаға шығару</span><span data-l="ru">Ёлка на доску</span></h2><div data-l="kk">
+<p>Тақтаға кодыңызбен кірудің қажеті жоқ — 6 санды код жеткілікті:</p>
+<ol>
+<li>Телефонда «Басқару» ашыңыз. Жоғарыда <b>«Тақтаға арналған код»</b> — 6 сан (мысалы, 818506).</li>
+<li>Тақтаның браузерінде <b>live.taqta.app</b> ашыңыз. <b>«Тақта экраны»</b> бөліміне осы 6 санды жазып, <b>«Экранды ашу»</b> басыңыз.</li>
+<li>Тақтада шырша мен QR код ашылады. Төмендегі <b>⛶</b> батырмасы — толық экран.</li>
+</ol>
+<ul>
+<li>6 санды код тек ашық шыршаға жұмыс істейді. Мереке аяқталса, код та жабылады; жаңа шыршаның коды басқа болады.</li>
+<li>Басқа жол: «Басқару» бетіндегі ұзын сілтемені тақтаның браузеріне көшіру. Ол да жұмыс істейді.</li>
+<li>Тақта өшіп қалса — 6 санды кодты қайта енгізіңіз, шырша орнында.</li>
+</ul>
+<p class="warn">6 санды кодты және экран сілтемесін оқушыларға бермеңіз, чатқа салмаңыз: олар арқылы мақұлданған фотолардың бәрі көрінеді. Қонақтарға тек экрандағы QR код жеткілікті.</p>
+</div><div data-l="ru">
+<p>Входить на доске своим кодом не нужно — хватит 6 цифр:</p>
+<ol>
+<li>На телефоне откройте «Управление». Вверху — <b>«Код для доски»</b>, 6 цифр (например, 818506).</li>
+<li>На доске откройте в браузере <b>live.taqta.app</b>. В блоке <b>«Экран доски»</b> введите эти 6 цифр и нажмите <b>«Открыть экран»</b>.</li>
+<li>На доске откроются ёлка и QR-код. Кнопка <b>⛶</b> внизу — полный экран.</li>
+</ol>
+<ul>
+<li>Код из 6 цифр работает только для открытой ёлки. После завершения праздника код закрывается; у новой ёлки будет другой код.</li>
+<li>Другой способ: скопировать длинную ссылку из «Управления» в браузер доски. Она тоже работает.</li>
+<li>Доска выключилась — снова введите 6 цифр, ёлка на месте.</li>
+</ul>
+<p class="warn">Не давайте ученикам код доски и ссылку экрана, не кидайте их в чат: по ним видны все одобренные фото. Гостям достаточно QR-кода на экране.</p>
+</div></section>
+<section class="sec" id="qr"><h2><i>5</i><span data-l="kk">Қонақтар фото қалай жібереді</span><span data-l="ru">Как гости отправляют фото</span></h2><div data-l="kk">
+<ol>
+<li>Телефон камерасымен экрандағы QR кодты сканерлейді (камера оқымаса — Google Lens немесе Kaspi-дегі QR сканер).</li>
+<li><b>«Селфи түсіру»</b> немесе <b>«Галереядан»</b> таңдайды. Дөңгелек алдын ала көрініс шығады — фотоның ортасы шарға түседі.</li>
+<li>Қаласа, <b>атын</b> (28 таңбаға дейін) және <b>тілегін</b> (120 таңбаға дейін) жазады.</li>
+<li>Келісім белгісін қояды да, <b>«Шыршаға жіберу»</b> басады.</li>
+<li>«Фото жіберілді!» шығады. Мұғалім мақұлдаған соң шар пайда болады. <b>«Тағы фото жіберу»</b> — тағы бір фото.</li>
+<li><b>«Шыршаны жүктеу»</b> — қонақ мақұлданған фотолары бар шыршаның суретін (JPG) телефонына сақтай алады.</li>
+</ol>
+<p class="note">Тіркелу, бағдарлама орнату, код енгізу қажет емес. Тіл беттің жоғарғы жағында ауысады: ҚАЗ / РУС. Сервер фотоны 480×480 өлшемге кішірейтіп сақтайды, түпнұсқа сақталмайды.</p>
+</div><div data-l="ru">
+<ol>
+<li>Гость сканирует QR на экране камерой телефона (если камера не читает — Google Lens или QR-сканер в Kaspi).</li>
+<li>Выбирает <b>«Сделать селфи»</b> или <b>«Из галереи»</b>. Появится круглое превью — в шар попадёт центр фото.</li>
+<li>По желанию пишет <b>имя</b> (до 28 символов) и <b>пожелание</b> (до 120 символов).</li>
+<li>Ставит галочку согласия и нажимает <b>«Отправить на ёлку»</b>.</li>
+<li>Появится «Фото отправлено!». Шар появится после одобрения учителем. <b>«Отправить ещё фото»</b> — ещё одно фото.</li>
+<li><b>«Скачать ёлку»</b> — гость может сохранить на телефон картинку ёлки со всеми одобренными фото (JPG).</li>
+</ol>
+<p class="note">Регистрация, установка программ и ввод кода не нужны. Язык переключается вверху страницы: ҚАЗ / РУС. Сервер сохраняет фото уменьшенным до 480×480, оригинал не хранится.</p>
+</div></section>
+<section class="sec" id="tekseru"><h2><i>6</i><span data-l="kk">Тексеру (модерация)</span><span data-l="ru">Проверка (модерация)</span></h2><div data-l="kk">
+<p>Тақтаға ешнәрсе өздігінен шықпайды — әр фотоны мұғалім көреді.</p>
+<ol>
+<li>Телефонда <b>«Басқару»</b> ашыңыз. Жаңа фотолар <b>«Тексеруде»</b> тізімінде 2–3 секундта пайда болады.</li>
+<li>Фотоны да, <b>аты мен тілегін де</b> оқып шығыңыз.</li>
+<li><b>«Мақұлдау»</b> — фото тақтаға шығады. <b>«Жою»</b> — фото біржола өшеді, тақтаға шықпайды.</li>
+<li>Мақұлданған фото <b>«Шыршада»</b> тізіміне ауысады. Оны да кез келген уақытта <b>«Жою»</b> арқылы шыршадан алып тастауға болады.</li>
+</ol>
+<p class="note">Кеңес: мерекеге дейін бір көмекшіге (сынып белсендісіне емес, ересекке) тексеруді тапсыруға болады — ол да сол кодпен кіреді.</p>
+<p class="note"><b>«Барлық фотоны жою»</b> — шыршадағы және тексерудегі барлық фото бірден өшеді (растау сұралады, қайтару мүмкін емес). Мысалы, репетициядан кейін немесе жұмыс жасамай қалса.</p>
+</div><div data-l="ru">
+<p>На доску ничего не попадает само — каждое фото видит учитель.</p>
+<ol>
+<li>Откройте <b>«Управление»</b> на телефоне. Новые фото появляются в списке <b>«На проверке»</b> через 2–3 секунды.</li>
+<li>Смотрите и фото, и <b>имя с пожеланием</b>.</li>
+<li><b>«Одобрить»</b> — фото выходит на доску. <b>«Удалить»</b> — фото стирается совсем и на доску не попадает.</li>
+<li>Одобренное фото переходит в список <b>«На ёлке»</b>. Его тоже можно в любой момент убрать кнопкой <b>«Удалить»</b>.</li>
+</ol>
+<p class="note">Совет: проверку можно поручить помощнику (взрослому, не ученику) — он входит тем же кодом.</p>
+<p class="note"><b>«Удалить все фото»</b> — сразу стираются все фото и на ёлке, и на проверке (с подтверждением, вернуть нельзя). Например, после репетиции.</p>
+</div></section>
+<section class="sec" id="ekran"><h2><i>7</i><span data-l="kk">Тақтадағы экран</span><span data-l="ru">Экран на доске</span></h2><div data-l="kk">
+<ul>
+<li><b>Ортада — шырша.</b> Мақұлданған фотолар шыршаға шар болып біркелкі ілінеді.</li>
+<li><b>Сол жақта — гирлянда-карусель.</b> Жаңа фото алдымен үлкен шарда атымен және тілегімен көрінеді, сосын көшірмесі шыршаға ұшады. Карусель әр 5 секунд сайын өзі ауысады, <b>‹ ›</b> батырмаларымен қолмен де ауыстыруға болады.</li>
+<li>Бірден көп фото мақұлдасаңыз (8-ден көп), шарлар үлкен көрсетусіз тез-тез іліне береді.</li>
+<li>Шыршадағы шарды басса — сол фото қайтадан үлкен көрсетіледі.</li>
+<li><b>Оң жақта</b> — құттықтау, QR код, есептегіш «📷 N / адам саны», <b>⬇ PNG</b> және <b>⛶</b>.</li>
+</ul>
+<h3>Слайд-шоу</h3>
+<p>«Басқару» бетіндегі <b>«Слайд-шоу»</b> батырмасы тақтада фотоларды кезекпен толық экранда көрсетеді. Қайта басқанда — шыршаға оралады. Мерекенің соңында немесе ән кезінде қосуға ыңғайлы.</p>
+</div><div data-l="ru">
+<ul>
+<li><b>В центре — ёлка.</b> Одобренные фото равномерно развешиваются шарами.</li>
+<li><b>Слева — гирлянда-карусель.</b> Новое фото сначала показывается крупно в большом шаре с именем и пожеланием, потом копия улетает на ёлку. Карусель листается сама каждые 5 секунд, можно листать стрелками <b>‹ ›</b>.</li>
+<li>Если одобрить сразу много фото (больше 8), шары быстро появляются на ёлке без крупного показа.</li>
+<li>Коснитесь шара на ёлке — фото покажется крупно ещё раз.</li>
+<li><b>Справа</b> — поздравление, QR-код, счётчик «📷 N / гостей», <b>⬇ PNG</b> и <b>⛶</b>.</li>
+</ul>
+<h3>Слайд-шоу</h3>
+<p>Кнопка <b>«Слайд-шоу»</b> в «Управлении» показывает фото по очереди на весь экран доски. Нажмите ещё раз — вернётся ёлка. Удобно в конце праздника или под песню.</p>
+</div></section>
+<section class="sec" id="saqtau"><h2><i>8</i><span data-l="kk">Сақтау: PNG, ZIP, шырша суреті</span><span data-l="ru">Сохранить: PNG, ZIP, картинка ёлки</span></h2><div data-l="kk">
+<ul>
+<li><b>⬇ PNG</b> (тақтада) — бүкіл шыршаның суреті, QR кодсыз және батырмаларсыз. Тақтаның «Жүктеулер» (Download) қалтасына сақталады. Сынып чатына естелік ретінде салуға ыңғайлы.</li>
+<li><b>ZIP</b> («Басқару» бетінде, телефонда) — мақұлданған барлық фотолар бір архивте (480×480 JPG).</li>
+</ul>
+<p class="warn">Мерекені аяқтамас бұрын PNG мен ZIP-ті жүктеп алыңыз. Аяқтағаннан кейін 24 сағаттан соң фотолар серверден жойылады — қайтару мүмкін емес.</p>
+<ul><li><b>Шыршаны жүктеу</b> (қонақтың телефонында, QR арқылы ашылған бетте) — шыршаның суреті (JPG). Сурет тақтадағы экраннан алынады және өзгерістен кейін ~5 секундта жаңарады, сондықтан тақтада экран ашық болуы керек. «Шырша әлі дайын емес» шықса — бірнеше секундтан кейін қайталаңыз.</li></ul>
+</div><div data-l="ru">
+<ul>
+<li><b>⬇ PNG</b> (на доске) — картинка всей ёлки без QR и кнопок. Сохраняется в папку «Загрузки» (Download) доски. Удобно скинуть в чат класса на память.</li>
+<li><b>ZIP</b> (в «Управлении» на телефоне) — все одобренные фото одним архивом (JPG 480×480).</li>
+</ul>
+<p class="warn">Скачайте PNG и ZIP до завершения праздника. Через 24 часа после завершения фото удаляются с сервера — вернуть их нельзя.</p>
+<ul><li><b>Скачать ёлку</b> (на телефоне гостя, на странице по QR) — картинка ёлки (JPG). Она снимается с экрана доски и обновляется через ~5 секунд после изменений, поэтому экран на доске должен быть открыт. Если пишет «Ёлка ещё не готова» — повторите через несколько секунд.</li></ul>
+</div></section>
+<section class="sec" id="kelisim"><h2><i>9</i><span data-l="kk">Ата-ананың келісімі</span><span data-l="ru">Согласие родителей</span></h2><div data-l="kk">
+<p>Балалардың суреті — дербес дерек. «Дербес деректер және оларды қорғау туралы» ҚР Заңы бойынша кәмелетке толмаған баланың атынан келісімді <b>ата-анасы немесе заңды өкілі</b> береді.</p>
+<ul>
+<li>Қонақ формасындағы белгі — тек жіберушінің келісімі. Бала жіберсе, ол ата-ананың келісімін <b>алмастырмайды</b>.</li>
+<li>Мерекеге дейін ата-аналардан жазбаша келісім жинаңыз (төмендегі үлгі) немесе сынып чатында хабарлап, жауап алыңыз.</li>
+<li>Ата-аналарға ескертіңіз: QR арқылы кірген қонақ шыршаның жалпы суретін (мақұлданған барлық фотомен) телефонына жүктей алады.</li>
+<li>Келісім бермеген баланың фотосы келсе — <b>«Жою»</b> басыңыз.</li>
+<li>Мектептің өз келісім бланкі болса — соны қолданыңыз.</li>
+</ul>
+<p class="note">Бұл — ыңғайлы үлгі, заңгерлік кеңес емес.</p>
+</div><div data-l="ru">
+<p>Фото детей — персональные данные. По Закону РК «О персональных данных и их защите» за несовершеннолетнего согласие даёт <b>родитель или законный представитель</b>.</p>
+<ul>
+<li>Галочка в форме гостя — согласие только того, кто отправляет. Если отправляет ребёнок, она <b>не заменяет</b> согласия родителей.</li>
+<li>До праздника соберите письменные согласия (образец ниже) или предупредите в чате класса и получите ответы.</li>
+<li>Предупредите родителей: гость, открывший страницу по QR, может скачать общую картинку ёлки (со всеми одобренными фото).</li>
+<li>Пришло фото ребёнка без согласия — нажмите <b>«Удалить»</b>.</li>
+<li>Если у школы есть свой бланк согласия — используйте его.</li>
+</ul>
+<p class="note">Это удобный образец, а не юридическая консультация.</p>
+</div><div class="blank"><div data-l="kk">
+<h3>Ата-ананың (заңды өкілінің) келісімі</h3>
+<p>Мен, ______________________________________________ (аты-жөні),<br>
+______ сынып оқушысы ______________________________ (баланың аты-жөні)<br>
+ата-анасы (заңды өкілі) ретінде, _______________________________ мектебінде<br>
+өтетін «_______________________» мерекесінде (күні: ___.___.20___)<br>
+баламның суретін және жазған тілегін «Шырша LIVE» бағдарламасы арқылы:</p>
+<p>☐ мерекеде экранда көрсетуге келісемін;<br>
+☐ ұйымдастырушы (сынып жетекшісі) мерекеден кейін естелік ретінде сақтауына келісемін;<br>
+☐ келіспеймін.</p>
+<p>Маған түсіндірілді: мерекеге қатысушылар шыршаның жалпы суретін жүктей алады; фото серверден мереке аяқталғаннан кейін 24 сағат ішінде жойылады; келісімімді кез келген уақытта қайтарып ала аламын.</p>
+<p>Қолы: ____________________ &nbsp;&nbsp; Күні: ___.___.20___</p>
+</div><div data-l="ru">
+<h3>Согласие родителя (законного представителя)</h3>
+<p>Я, ______________________________________________ (ФИО),<br>
+являясь родителем (законным представителем) ученика ______ класса<br>
+______________________________ (имя и фамилия ребёнка),<br>
+на празднике «_______________________» (дата: ___.___.20___) в школе _______________________________<br>
+в отношении фото моего ребёнка и его пожелания в программе «Шырша LIVE»:</p>
+<p>☐ согласен(а) на показ на экране во время праздника;<br>
+☐ согласен(а), чтобы организатор (классный руководитель) сохранил фото на память после праздника;<br>
+☐ не согласен(а).</p>
+<p>Мне разъяснено: участники праздника могут скачать общую картинку ёлки; фото удаляется с сервера в течение 24 часов после завершения праздника; я могу отозвать согласие в любое время.</p>
+<p>Подпись: ____________________ &nbsp;&nbsp; Дата: ___.___.20___</p>
+</div></div><p style="margin-top:14px"><button class="btn t" id="pb">🖨 <span data-l="kk">Үлгіні басып шығару</span><span data-l="ru">Распечатать образец</span></button></p></section>
+<section class="sec" id="zhoiu"><h2><i>10</i><span data-l="kk">Мерекеден кейін: фотоларды жою</span><span data-l="ru">После праздника: удаление фото</span></h2><div data-l="kk">
+<ol>
+<li>PNG мен ZIP-ті жүктеп алыңыз (керек болса).</li>
+<li>«Басқару» → <b>«Мерекені аяқтау»</b> → растаңыз. Жаңа фото қабылданбайды, QR «Қабылдау аяқталды» деп көрсетеді.</li>
+<li><b>24 сағаттан кейін</b> барлық фото, аттар мен тілектер серверден автоматты түрде жойылады.</li>
+<li>Тақтада экран бетін жабыңыз. Ортақ құрылғыда кабинеттен <b>«Шығу»</b> басыңыз.</li>
+</ol>
+<ul>
+<li>Ұмытып кетсеңіз де: 48 сағат бойы жаңа фото келмесе, шырша өзі аяқталады, тағы 24 сағаттан соң жойылады.</li>
+<li>Жүктеп алған PNG, ZIP және чатқа салынған суреттерді сервер жоя алмайды — оларды өзіңіз өшіресіз.</li>
+<li>Бір фотоны бірден өшіру керек болса (ата-ана сұраса) — «Басқару» → <b>«Жою»</b>, фото сол сәтте өшеді.</li>
+</ul>
+<p class="note">Бәрін дереу өшіру керек болса — «Басқару» → <b>«Барлық фотоны жою»</b> → растаңыз. Фотолар сол сәтте серверден жойылады, 24 сағат күтудің қажеті жоқ.</p>
+</div><div data-l="ru">
+<ol>
+<li>Скачайте PNG и ZIP (если нужно).</li>
+<li>«Управление» → <b>«Завершить праздник»</b> → подтвердите. Новые фото больше не принимаются, по QR будет «Приём закрыт».</li>
+<li><b>Через 24 часа</b> все фото, имена и пожелания автоматически удаляются с сервера.</li>
+<li>Закройте экран на доске. На общем устройстве нажмите <b>«Выйти»</b> в кабинете.</li>
+</ol>
+<ul>
+<li>Если забыли: ёлка без новых фото 48 часов закрывается сама и через 24 часа удаляется.</li>
+<li>Скачанные PNG, ZIP и картинки в чатах сервер удалить не может — их удаляете вы.</li>
+<li>Нужно убрать одно фото сразу (попросил родитель) — «Управление» → <b>«Удалить»</b>, фото стирается в тот же момент.</li>
+</ul>
+<p class="note">Нужно стереть всё сразу — «Управление» → <b>«Удалить все фото»</b> → подтвердите. Фото удаляются с сервера в тот же момент, ждать 24 часа не нужно.</p>
+</div></section>
+<section class="sec faq" id="faq"><h2><i>?</i><span data-l="kk">Жиі қойылатын сұрақтар</span><span data-l="ru">Частые вопросы</span></h2><details><summary><span data-l="kk">QR сканерленбейді</span><span data-l="ru">QR не сканируется</span></summary><p><span data-l="kk">Экранды толық экранға қосыңыз (⛶), телефонды жақынырақ ұстаңыз. Камера оқымаса — Google Lens немесе Kaspi-дегі сканер.</span><span data-l="ru">Включите полный экран (⛶), поднесите телефон ближе. Если камера не читает — Google Lens или сканер в Kaspi.</span></p></details><details><summary><span data-l="kk">Фото тақтаға шықпады</span><span data-l="ru">Фото не появилось на доске</span></summary><p><span data-l="kk">«Басқару»-да «Мақұлдау» басылды ма? Мақұлдағаннан кейін 2–3 секунд күтіңіз. Тақтадағы интернетті тексеріңіз.</span><span data-l="ru">Нажата ли «Одобрить» в «Управлении»? После одобрения подождите 2–3 секунды. Проверьте интернет на доске.</span></p></details><details><summary><span data-l="kk">Қонаққа «Орын жоқ» шықты</span><span data-l="ru">Гостю пишет «Достигнут лимит»</span></summary><p><span data-l="kk">Бір шыршаға ең көбі 600 фото (тексерудегілерімен бірге). Керексіздерін жойыңыз.</span><span data-l="ru">На одну ёлку максимум 600 фото вместе с ожидающими проверки. Удалите лишние.</span></p></details><details><summary><span data-l="kk">Қонаққа «Қабылдау аяқталды» шықты</span><span data-l="ru">Гостю пишет «Приём закрыт»</span></summary><p><span data-l="kk">Мереке аяқталған (қолмен немесе 48 сағат фото келмегендіктен). Сол кодпен жаңа шырша құрыңыз.</span><span data-l="ru">Праздник завершён (вручную или после 48 часов без фото). Создайте новую ёлку тем же кодом.</span></p></details><details><summary><span data-l="kk">Келесі мерекеге не істеу керек?</span><span data-l="ru">Как сделать следующий праздник?</span></summary><p><span data-l="kk">Алдыңғысын «Мерекені аяқтау» арқылы жабыңыз, сосын «Шыршаларым» бетінде жаңасын құрыңыз.</span><span data-l="ru">Завершите предыдущий кнопкой «Завершить праздник» и создайте новую ёлку на странице «Мои ёлки».</span></p></details><details><summary><span data-l="kk">Фотоларды кім көреді?</span><span data-l="ru">Кто видит фото?</span></summary><p><span data-l="kk">Тексерудегі фотоларды — тек кодпен кірген мұғалім. Мақұлданғандарын — тақтадағы экран. Қонақтар тексерудегі фотоларды көрмейді, тек мақұлданғандары бар шыршаның жалпы суретін жүктей алады.</span><span data-l="ru">Фото на проверке — только учитель, вошедший по коду. Одобренные — экран на доске. Гости не видят фото на проверке, но могут скачать общую картинку ёлки с одобренными фото.</span></p></details><details><summary><span data-l="kk">Тақта өшіп қалды</span><span data-l="ru">Доска выключилась</span></summary><p><span data-l="kk">Фотолар серверде сақталады. live.taqta.app ашып, «Тақта экраны» бөліміне 6 санды қайта енгізіңіз — шырша орнында.</span><span data-l="ru">Фото хранятся на сервере. Откройте live.taqta.app и снова введите 6 цифр в «Экран доски» — ёлка на месте.</span></p></details></section>
+ <a class="back" href="../index.html">← <span data-l="kk">Барлық ойындар</span><span data-l="ru">Все игры</span></a>
+</div></main>
+<script>document.getElementById("pb").addEventListener("click",function(){document.body.classList.add("pb");window.print();setTimeout(function(){document.body.classList.remove("pb")},500)});</script>
+<footer><div class="wrap">
+ <span>© 2026 Тақта ойындары</span>
+ <a href="https://wa.me/77084039837?text=%D0%A1%D3%99%D0%BB%D0%B5%D0%BC%D0%B5%D1%82%D1%81%D1%96%D0%B7%20%D0%B1%D0%B5%21" data-ru="https://wa.me/77084039837?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21" target="_blank" rel="noopener">WhatsApp +7 708 403 98 37</a>
+ <a href="https://www.tiktok.com/@kz_tarich" target="_blank" rel="noopener">TikTok</a>
+ <a href="https://instagram.com/kz_tarich" target="_blank" rel="noopener">Instagram</a>
+</div></footer>
+<a class="fab" href="https://wa.me/77084039837?text=%D0%A1%D3%99%D0%BB%D0%B5%D0%BC%D0%B5%D1%82%D1%81%D1%96%D0%B7%20%D0%B1%D0%B5%21%20%D0%A2%D0%B0%D2%9B%D1%82%D0%B0%20%D0%BE%D0%B9%D1%8B%D0%BD%D0%B4%D0%B0%D1%80%D1%8B%20%D1%82%D1%83%D1%80%D0%B0%D0%BB%D1%8B%20%D1%81%D2%B1%D1%80%D0%B0%D2%93%D1%8B%D0%BC%20%D0%B1%D0%B0%D1%80." data-ru="https://wa.me/77084039837?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A3%20%D0%BC%D0%B5%D0%BD%D1%8F%20%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81%20%D0%BF%D1%80%D0%BE%20%D0%B8%D0%B3%D1%80%D1%8B%20%D0%B4%D0%BB%D1%8F%20%D0%B4%D0%BE%D1%81%D0%BA%D0%B8." target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.7 14.7 0 0 0 5.6 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.1-.3-.2-.6-.4z"/></svg></a>
+</body>
+</html>
