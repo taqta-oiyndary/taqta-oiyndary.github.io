@@ -135,6 +135,7 @@ ul.pts li::before{content:"";position:absolute;left:0;top:.2em;width:20px;height
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-R2QV8DSRJN"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-R2QV8DSRJN');
 document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'',g=(a.closest('[data-g]')||document.body).getAttribute('data-g')||'';
+var fd=h.match(/free\/([^\/]+)\.html/);if(fd){gtag('event','free_download',{game:fd[1],page:location.pathname,transport_type:'beacon'});return}
 if(h.indexOf('wa.me')>=0)gtag('event','whatsapp_click',{game:g,place:a.className||'link',page:location.pathname});
 else{var m=h.match(/demo\/([^/]+)\//);if(m)gtag('event','demo_open',{game:m[1],page:location.pathname})}});</script>
 
