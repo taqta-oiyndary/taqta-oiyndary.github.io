@@ -18,11 +18,18 @@ h1{font-size:7vh;font-weight:900;line-height:1}
 .k img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .k div{padding:2vh 1.6vw 2.4vh}.k b{display:block;font-size:4.2vh;font-weight:800;line-height:1.15}.k i{display:block;font-style:normal;color:#ffd23e;min-height:1.3em;margin-top:.6vh}
 #h{color:#c3c8f5;text-align:center;font-size:3vh}#h b{color:#fff}
+#h{display:flex;align-items:center;justify-content:center;gap:1.4vw}#h svg,#s svg,#exx svg{flex:none;display:block}
+/* заставка перед игрой: как вернуться */
+#s{position:absolute;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3.5vh;background:#0e1030;text-align:center}
+#s b{font-size:6.4vh;font-weight:900;line-height:1.15}#s span{font-size:4.2vh;color:#c3c8f5}#s span em{font-style:normal;color:#ffd23e;font-weight:800}
+.lb{animation:lb 1s ease-in-out infinite alternate}@keyframes lb{to{fill:#fff3b8}}
 #f{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0e1030;display:none}
 @media (max-aspect-ratio:1/1){#c{flex-direction:column;align-items:center}.k{flex:none;width:min(84vw,48vh)}#m.g{overflow:auto;justify-content:flex-start}}
 </style><meta name="robots" content="noindex,nofollow,noarchive"><style>:root,*{forced-color-adjust:none}html{overflow:hidden;touch-action:none}body{transform-origin:0 0;width:100%}</style><script>
 /* только копия для сайта: страница /x/ (меню) и сами игры. Игра внутри меню живёт в iframe: полный экран и режим геймпада держит меню */
 (()=>{
+/* прямой адрес игры на сайте: открываем её внутри меню, иначе при выходе слетят полный экран и режим геймпада */
+if(!window.__menu&&window.parent===window&&location.hostname==='taqta.app'&&!/[?&]solo/.test(location.search)){location.replace('../#'+location.pathname.split('/').filter(Boolean).pop());return}
 const IN=(()=>{try{return window.parent!==window&&!!window.parent.__menu}catch(e){return false}})(),MENU=!!window.__menu;
 if(/Xbox/i.test(navigator.userAgent)||/[?&]g=1/.test(location.search))window.KOSTER_SRV=window.PRY_SRV=1;/* подписи кнопками геймпада */
 try{navigator.gamepadInputEmulation='gamepad'}catch(e){}
@@ -31,24 +38,31 @@ let ptr=-1e9;const mv=()=>{ptr=performance.now();if(IN)window.parent.__ptr()};if
 for(const k of['pointermove','pointerdown','mousemove'])addEventListener(k,e=>{if(e.isTrusted&&(k==='pointerdown'||e.movementX||e.movementY))mv()},true);
 if(IN)return;
 /* B на приставке может работать как «назад»: не выпускаем из игры */
-let g=0;const push=()=>{if(!g){g=1;history.pushState(1,'')}};addEventListener('gamepadconnected',push);addEventListener('pointerdown',push);addEventListener('popstate',()=>{if(g)history.pushState(1,'')});
+let g=0;const push=()=>{if(!g){g=1;history.pushState(1,'')}};addEventListener('gamepadconnected',push);addEventListener('pointerdown',push);/* «назад» курсором Edge = к списку игр; а если это сама кнопка B в игре, остаёмся */
+let bT=-1e9;addEventListener('popstate',()=>{if(g)history.pushState(1,'');if(MENU&&window.__playing())setTimeout(()=>{const n=performance.now();if(n-ptr<6000||n-bT>1500)window.__home()},200)});
 /* браузер увеличил страницу (лупа): ужимаем её обратно ровно в видимую часть экрана */
 const vv=window.visualViewport,F=[1,.8,.65,.5,.4,.3],XB=/Xbox/i.test(navigator.userAgent);let fi=0,was='',prev={},tip=null,tv='',ex=null,h0=0;
 function fit(){const s=vv?vv.scale:1,x=vv?vv.offsetLeft:0,y=vv?vv.offsetTop:0,k=F[fi]/s,t=Math.abs(k-1)<.005&&x<1&&y<1?'':`translate(${x}px,${y}px) scale(${k})`;if(t!==was){was=t;document.body.style.transform=t}}
 const bar=(id,css)=>{const e=document.createElement('div');e.id=id;e.style.cssText='position:fixed;left:50%;transform:translateX(-50%);max-width:86vw;padding:1.6vh 2.4vw;border-radius:2vh;font:700 3.2vh/1.25 Rubik,"Segoe UI",Arial,sans-serif;text-align:center;z-index:99;pointer-events:none;display:none;'+css;document.body.append(e);return e};
 /* ездит курсор = Edge в режиме просмотра: подсказываем, как включить геймпад (на компьютере мышь — обычное дело, там молчим) */
 function hint(){const v=!XB?'':!document.hasFocus()?'Игра не слышит геймпад. Нажми кнопку Xbox и закрой меню, потом держи ☰':performance.now()-ptr<7000?'Ездит курсор? Держи ☰, пока не откроется меню, выбери Use game controls (игровое управление) и нажми A':'';if(v===tv)return;tv=v;tip=tip||bar('tipx','top:1.5vh;background:#ffd23e;color:#141236');tip.textContent=v;tip.style.display=v?'block':'none'}
-/* LB и RB вместе 1,5 с = к списку игр */
-function exit(n,t){const on=n&&(!MENU||window.__playing());if(!on){h0=0;if(ex)ex.style.display='none';return}if(h0<0)return;if(!h0)h0=t;const k=(t-h0)/1500;if(k<.15)return;ex=ex||bar('exx','bottom:4vh;background:#141236;color:#fff;border:.4vh solid #ffd23e');ex.textContent='К списку игр: держи LB и RB '+'●'.repeat(Math.min(5,Math.ceil(k*5)))+'○'.repeat(Math.max(0,5-Math.ceil(k*5)));ex.style.display='block';if(k>=1){h0=-1;ex.style.display='none';MENU?window.__home():location.href='../'}}
-function tick(t){if(document.body){fit();hint();let both=false;
- for(const q of(navigator.getGamepads?navigator.getGamepads():[])){if(!q||!q.connected)continue;const o=prev[q.index]||{a:1,r:1},b=i=>!!(q.buttons[i]&&q.buttons[i].pressed),c={a:b(0),r:b(11)};prev[q.index]=c;push();
+/* LB и RB вместе 1 с = к списку игр (во всех играх, поэтому сами игры это сочетание не занимают) */
+const PAD=()=>window.__pad?window.__pad(11):'';let mT=0,sh='',bk=null;
+function exit(n,t){const on=n&&(!MENU||window.__playing());let v='';if(!on)h0=0;else if(h0>=0){h0=h0||t;const k=(t-h0)/1000;if(k>=.12)v='К списку игр: держи '+'●'.repeat(Math.min(5,Math.ceil(k*5)))+'○'.repeat(Math.max(0,5-Math.ceil(k*5)));if(k>=1){h0=-1;v='';mT=0;MENU?window.__home():location.href='../'}}
+ /* нажали ☰ в игре: напоминаем, как выйти */
+ if(!v&&MENU&&window.__playing()&&t<mT)v='К списку игр: держи вместе LB и RB';
+ if(v===sh)return;sh=v;ex=ex||bar('exx','bottom:3vh;background:#141236;color:#fff;border:.4vh solid #ffd23e;font-size:3.8vh');ex.innerHTML=v&&'<div style="display:flex;align-items:center;gap:1.6vw;white-space:nowrap">'+PAD()+'<span>'+v+'</span></div>';ex.style.display=v?'block':'none'}
+/* ездит курсор: выход одним щелчком, полный экран остаётся */
+function curs(){const on=MENU&&XB&&window.__playing()&&performance.now()-ptr<6000;if(!bk){if(!on)return;bk=document.createElement('button');bk.id='bkx';bk.textContent='◀ К списку игр';bk.style.cssText='position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);padding:2.4vh 4vw;border:0;border-radius:2.4vh;background:#ffd23e;color:#141236;font:800 4.6vh/1.2 Rubik,"Segoe UI",Arial,sans-serif;z-index:98;cursor:pointer';bk.onclick=()=>{ptr=-1e9;window.__home()};document.body.append(bk)}bk.style.display=on?'block':'none'}
+function tick(t){if(document.body){fit();hint();curs();let both=false;
+ for(const q of(navigator.getGamepads?navigator.getGamepads():[])){if(!q||!q.connected)continue;const o=prev[q.index]||{a:1,r:1,s:1},b=i=>!!(q.buttons[i]&&q.buttons[i].pressed),c={a:b(0),r:b(11),s:b(9)};prev[q.index]=c;push();if(b(1))bT=performance.now();if(c.s&&!o.s)mT=performance.now()+5000;
   /* ☰ не трогаем: её долгое нажатие открывает меню Edge с режимом геймпада. Полный экран по A только если это не щелчок курсором */
   if(c.a&&!o.a)setTimeout(()=>{if(performance.now()-ptr>2500&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},120);
   if(c.r&&!o.r)fi=(fi+1)%F.length;if(b(4)&&b(5))both=true}
  exit(both,performance.now())}
  requestAnimationFrame(tick)}
 requestAnimationFrame(tick)})()</script></head><body>
-<div id="m"><h1>Во что играем?</h1><div id="c"></div><div id="h"></div></div>
+<div id="m" tabindex="-1" style="outline:none"><h1>Во что играем?</h1><div id="c"></div><div id="h"></div></div><div id="s"></div>
 <script>
 const G=[{"id": "koster", "t": "Ночь у костра", "v": "d9e40064"}, {"id": "tolkashki", "t": "Толкашки на льду", "v": "8631029f"}, {"id": "pryatki", "t": "Прятки в толпе", "v": "d13b5bf4"}, {"id": "hozyain", "t": "Пока хозяина нет", "v": "faa3b76b"}, {"id": "kucha", "t": "Куча-мала", "v": "8ec8d54b"}, {"id": "staya", "t": "Стая", "v": "625ef824"}, {"id": "verevka", "t": "Одна верёвка", "v": "9a96fc6d"}, {"id": "bitva", "t": "Битва умов", "v": "6149dcac"}, {"id": "babah", "t": "Бабах! (бомбер)", "v": "b9dfd401"}, {"id": "ryba", "t": "Большая рыба", "v": "e8009b22"}, {"id": "dom", "t": "Дом с секретами", "v": "dea6ea88"}, {"id": "sekund", "t": "Пять секунд", "v": "523b1f16"}, {"id": "vyhod", "t": "Выход есть", "v": "3c225568"}];
 const $=i=>document.getElementById(i),C=$('c');let sel=0,fr=null,lastM=0,prev={},np=-1;
@@ -57,12 +71,15 @@ try{const s=G.findIndex(g=>g.id===ls('x.last'));if(s>0)sel=s}catch(e){}
 try{navigator.storage.persist().catch(()=>{})}catch(e){}/* просим браузер не стирать рекорды и силы */
 G.forEach((g,i)=>{const b=document.createElement('button');b.className='k';b.innerHTML=`<img alt="" src="${g.id}.jpg?v=${g.v}"><div><b></b><i></i></div>`;b.querySelector('b').textContent=g.t;b.onclick=()=>{sel=i;show();play(false)};C.append(b)});
 /* ряды: ◀ ▶ по порядку, ▲ ▼ на ряд */
-const COLS=G.length<5?G.length:G.length<9?4:G.length<11?5:6;if(G.length>4){$('m').className='g';$('m').style.setProperty('--n',COLS)}
+const COLS=G.length<5?G.length:G.length<9?4:G.length<11?5:G.length<19?6:G.length<22?7:8;if(G.length>4){$('m').className='g';$('m').style.setProperty('--n',COLS)}
 function show(){[...C.children].forEach((b,i)=>{b.classList.toggle('on',i===sel);const s=G[i].id==='koster'&&ls('koster.sv');b.querySelector('i').textContent=s&&s.rec?'Рекорд: '+s.rec:''})}
-function help(n){$('h').innerHTML=n?`Геймпадов: <b>${n}</b> · <b>◀ ▶</b> выбрать · <b>A</b> играть<br>Из игры обратно сюда: держать <b>LB и RB</b>`:'Нажми любую кнопку на геймпаде<br>На компьютере: стрелки и Enter, обратно сюда F5'}
-function play(pad){if(fr)return;const g=G[sel];try{localStorage.setItem('x.last',JSON.stringify(g.id))}catch(e){}fr=document.createElement('iframe');fr.id='f';fr.allow='gamepad;fullscreen;autoplay;camera';fr.style.display='block';fr.onload=()=>{try{fr.contentWindow.focus()}catch(e){}};fr.src=g.id+'/?v='+g.v+(pad?'&g=1':'');document.body.append(fr);$('m').style.visibility='hidden';fr.focus()}
+/* рисунок геймпада: горят две верхние кнопки */
+window.__pad=h=>`<svg style="height:${h}vh" viewBox="0 0 240 176"><path fill="#8b92cf" d="M52 40q3-20 26-21l12 1v22H52zM188 40q-3-20-26-21l-12 1v22h38z" opacity=".45"/><rect class="lb" x="34" y="30" width="66" height="25" rx="11" fill="#ffd23e"/><rect class="lb" x="140" y="30" width="66" height="25" rx="11" fill="#ffd23e"/><path fill="#e9ebff" d="M62 50h116c26 0 38 20 46 52 8 34 8 64-12 66-16 2-26-22-40-34-6-5-12-6-20-6H88c-8 0-14 1-20 6-14 12-24 36-40 34-20-2-20-32-12-66 8-32 20-52 46-52z"/><circle cx="68" cy="80" r="14" fill="#3a3f78"/><circle cx="146" cy="108" r="14" fill="#3a3f78"/><path fill="#3a3f78" d="M88 96h12v8h8v12h-8v8H88v-8h-8v-12h8z"/><circle cx="174" cy="66" r="7" fill="#f2b632"/><circle cx="174" cy="94" r="7" fill="#3fae49"/><circle cx="160" cy="80" r="7" fill="#3f7fe0"/><circle cx="188" cy="80" r="7" fill="#e0483f"/><text x="67" y="49" text-anchor="middle" font-size="18" font-weight="900" fill="#141236">LB</text><text x="173" y="49" text-anchor="middle" font-size="18" font-weight="900" fill="#141236">RB</text></svg>`;
+function help(n){$('h').innerHTML=n?`<span>Геймпадов: <b>${n}</b> · <b>◀ ▶</b> выбрать · <b>A</b> играть</span>${__pad(8.5)}<span>Из игры обратно сюда:<br>держи вместе <b>две верхние кнопки LB и RB</b></span>`:'<span>Нажми любую кнопку на геймпаде<br>На компьютере: стрелки и Enter, обратно сюда кнопка «Назад»</span>'}
+function play(pad){if(fr)return;const g=G[sel];try{localStorage.setItem('x.last',JSON.stringify(g.id))}catch(e){}fr=document.createElement('iframe');fr.id='f';fr.allow='gamepad;fullscreen;autoplay;camera';fr.style.display='block';fr.onload=()=>{try{fr.contentWindow.focus()}catch(e){}};fr.src=g.id+'/?v='+g.v+(pad?'&g=1':'');document.body.append(fr);$('m').style.visibility='hidden';fr.focus();if(pad||np>0)splash()}
+let sT=0;function splash(){const s=$('s');s.innerHTML=__pad(38)+'<b>Как вернуться к списку игр</b><span>Держи вместе две <em>верхние</em> кнопки <em>LB</em> и <em>RB</em>, пока не выйдешь.<br>Курсор и меню Xbox не нужны.</span>';s.style.display='flex';clearTimeout(sT);sT=setTimeout(()=>s.style.display='none',3200)}
 window.__playing=()=>!!fr;
-window.__home=()=>{if(!fr)return;fr.remove();fr=null;$('m').style.visibility='';window.focus();show()};
+window.__home=()=>{if(!fr)return;clearTimeout(sT);$('s').style.display='none';$('m').style.visibility='';/* фокус забираем до удаления игры, чтобы Edge не терял геймпад */$('m').focus();window.focus();fr.remove();fr=null;show()};
 const move=d=>{const t=performance.now();if(t-lastM<170)return;lastM=t;sel=(sel+d+G.length)%G.length;show()};
 const row=d=>{const R=Math.ceil(G.length/COLS);if(R<2)return;const t=performance.now();if(t-lastM<170)return;lastM=t;const r=(Math.floor(sel/COLS)+d+R)%R;sel=Math.min(G.length-1,r*COLS+sel%COLS);show()};
 addEventListener('keydown',e=>{if(fr||e.ctrlKey||e.altKey||e.metaKey)return;const l=e.code==='ArrowLeft',r=e.code==='ArrowRight';if(e.code==='ArrowUp'||e.code==='ArrowDown'){e.preventDefault();row(e.code==='ArrowUp'?-1:1)}else if(l||r){e.preventDefault();move(l?-1:1)}else if((e.code==='Enter'||e.code==='Space')&&!e.repeat){e.preventDefault();play(np>0)}});
@@ -70,4 +87,5 @@ function loop(){const D=[...(navigator.getGamepads?navigator.getGamepads():[])].
  for(const q of D){const b=i=>!!(q.buttons[i]&&q.buttons[i].pressed),x=q.axes[0]||0,y=q.axes[1]||0,o=prev[q.index]||{a:1},c={a:b(0)||b(9),l:x<-.55||b(14),r:x>.55||b(15),u:y<-.6||b(12),d:y>.6||b(13)};prev[q.index]=c;if(fr)continue;if(c.l&&!o.l)move(-1);if(c.r&&!o.r)move(1);if(c.u&&!o.u)row(-1);if(c.d&&!o.d)row(1);if(c.a&&!o.a){play(true);break}}
  requestAnimationFrame(loop)}
 show();loop();
+{const i=G.findIndex(g=>g.id===location.hash.slice(1));if(i>=0){history.replaceState(null,'',location.pathname);sel=i;show();play(false)}}
 </script></body></html>

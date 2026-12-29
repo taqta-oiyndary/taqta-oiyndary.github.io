@@ -14,6 +14,8 @@ html,body{height:100%;overflow:hidden;background:#1a1230;-webkit-user-select:non
 </style><meta name="robots" content="noindex,nofollow,noarchive"><style>:root,*{forced-color-adjust:none}html{overflow:hidden;touch-action:none}body{transform-origin:0 0;width:100%}</style><script>
 /* только копия для сайта: страница /x/ (меню) и сами игры. Игра внутри меню живёт в iframe: полный экран и режим геймпада держит меню */
 (()=>{
+/* прямой адрес игры на сайте: открываем её внутри меню, иначе при выходе слетят полный экран и режим геймпада */
+if(!window.__menu&&window.parent===window&&location.hostname==='taqta.app'&&!/[?&]solo/.test(location.search)){location.replace('../#'+location.pathname.split('/').filter(Boolean).pop());return}
 const IN=(()=>{try{return window.parent!==window&&!!window.parent.__menu}catch(e){return false}})(),MENU=!!window.__menu;
 if(/Xbox/i.test(navigator.userAgent)||/[?&]g=1/.test(location.search))window.KOSTER_SRV=window.PRY_SRV=1;/* подписи кнопками геймпада */
 try{navigator.gamepadInputEmulation='gamepad'}catch(e){}
@@ -22,17 +24,24 @@ let ptr=-1e9;const mv=()=>{ptr=performance.now();if(IN)window.parent.__ptr()};if
 for(const k of['pointermove','pointerdown','mousemove'])addEventListener(k,e=>{if(e.isTrusted&&(k==='pointerdown'||e.movementX||e.movementY))mv()},true);
 if(IN)return;
 /* B на приставке может работать как «назад»: не выпускаем из игры */
-let g=0;const push=()=>{if(!g){g=1;history.pushState(1,'')}};addEventListener('gamepadconnected',push);addEventListener('pointerdown',push);addEventListener('popstate',()=>{if(g)history.pushState(1,'')});
+let g=0;const push=()=>{if(!g){g=1;history.pushState(1,'')}};addEventListener('gamepadconnected',push);addEventListener('pointerdown',push);/* «назад» курсором Edge = к списку игр; а если это сама кнопка B в игре, остаёмся */
+let bT=-1e9;addEventListener('popstate',()=>{if(g)history.pushState(1,'');if(MENU&&window.__playing())setTimeout(()=>{const n=performance.now();if(n-ptr<6000||n-bT>1500)window.__home()},200)});
 /* браузер увеличил страницу (лупа): ужимаем её обратно ровно в видимую часть экрана */
 const vv=window.visualViewport,F=[1,.8,.65,.5,.4,.3],XB=/Xbox/i.test(navigator.userAgent);let fi=0,was='',prev={},tip=null,tv='',ex=null,h0=0;
 function fit(){const s=vv?vv.scale:1,x=vv?vv.offsetLeft:0,y=vv?vv.offsetTop:0,k=F[fi]/s,t=Math.abs(k-1)<.005&&x<1&&y<1?'':`translate(${x}px,${y}px) scale(${k})`;if(t!==was){was=t;document.body.style.transform=t}}
 const bar=(id,css)=>{const e=document.createElement('div');e.id=id;e.style.cssText='position:fixed;left:50%;transform:translateX(-50%);max-width:86vw;padding:1.6vh 2.4vw;border-radius:2vh;font:700 3.2vh/1.25 Rubik,"Segoe UI",Arial,sans-serif;text-align:center;z-index:99;pointer-events:none;display:none;'+css;document.body.append(e);return e};
 /* ездит курсор = Edge в режиме просмотра: подсказываем, как включить геймпад (на компьютере мышь — обычное дело, там молчим) */
 function hint(){const v=!XB?'':!document.hasFocus()?'Игра не слышит геймпад. Нажми кнопку Xbox и закрой меню, потом держи ☰':performance.now()-ptr<7000?'Ездит курсор? Держи ☰, пока не откроется меню, выбери Use game controls (игровое управление) и нажми A':'';if(v===tv)return;tv=v;tip=tip||bar('tipx','top:1.5vh;background:#ffd23e;color:#141236');tip.textContent=v;tip.style.display=v?'block':'none'}
-/* LB и RB вместе 1,5 с = к списку игр */
-function exit(n,t){const on=n&&(!MENU||window.__playing());if(!on){h0=0;if(ex)ex.style.display='none';return}if(h0<0)return;if(!h0)h0=t;const k=(t-h0)/1500;if(k<.15)return;ex=ex||bar('exx','bottom:4vh;background:#141236;color:#fff;border:.4vh solid #ffd23e');ex.textContent='К списку игр: держи LB и RB '+'●'.repeat(Math.min(5,Math.ceil(k*5)))+'○'.repeat(Math.max(0,5-Math.ceil(k*5)));ex.style.display='block';if(k>=1){h0=-1;ex.style.display='none';MENU?window.__home():location.href='../'}}
-function tick(t){if(document.body){fit();hint();let both=false;
- for(const q of(navigator.getGamepads?navigator.getGamepads():[])){if(!q||!q.connected)continue;const o=prev[q.index]||{a:1,r:1},b=i=>!!(q.buttons[i]&&q.buttons[i].pressed),c={a:b(0),r:b(11)};prev[q.index]=c;push();
+/* LB и RB вместе 1 с = к списку игр (во всех играх, поэтому сами игры это сочетание не занимают) */
+const PAD=()=>window.__pad?window.__pad(11):'';let mT=0,sh='',bk=null;
+function exit(n,t){const on=n&&(!MENU||window.__playing());let v='';if(!on)h0=0;else if(h0>=0){h0=h0||t;const k=(t-h0)/1000;if(k>=.12)v='К списку игр: держи '+'●'.repeat(Math.min(5,Math.ceil(k*5)))+'○'.repeat(Math.max(0,5-Math.ceil(k*5)));if(k>=1){h0=-1;v='';mT=0;MENU?window.__home():location.href='../'}}
+ /* нажали ☰ в игре: напоминаем, как выйти */
+ if(!v&&MENU&&window.__playing()&&t<mT)v='К списку игр: держи вместе LB и RB';
+ if(v===sh)return;sh=v;ex=ex||bar('exx','bottom:3vh;background:#141236;color:#fff;border:.4vh solid #ffd23e;font-size:3.8vh');ex.innerHTML=v&&'<div style="display:flex;align-items:center;gap:1.6vw;white-space:nowrap">'+PAD()+'<span>'+v+'</span></div>';ex.style.display=v?'block':'none'}
+/* ездит курсор: выход одним щелчком, полный экран остаётся */
+function curs(){const on=MENU&&XB&&window.__playing()&&performance.now()-ptr<6000;if(!bk){if(!on)return;bk=document.createElement('button');bk.id='bkx';bk.textContent='◀ К списку игр';bk.style.cssText='position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);padding:2.4vh 4vw;border:0;border-radius:2.4vh;background:#ffd23e;color:#141236;font:800 4.6vh/1.2 Rubik,"Segoe UI",Arial,sans-serif;z-index:98;cursor:pointer';bk.onclick=()=>{ptr=-1e9;window.__home()};document.body.append(bk)}bk.style.display=on?'block':'none'}
+function tick(t){if(document.body){fit();hint();curs();let both=false;
+ for(const q of(navigator.getGamepads?navigator.getGamepads():[])){if(!q||!q.connected)continue;const o=prev[q.index]||{a:1,r:1,s:1},b=i=>!!(q.buttons[i]&&q.buttons[i].pressed),c={a:b(0),r:b(11),s:b(9)};prev[q.index]=c;push();if(b(1))bT=performance.now();if(c.s&&!o.s)mT=performance.now()+5000;
   /* ☰ не трогаем: её долгое нажатие открывает меню Edge с режимом геймпада. Полный экран по A только если это не щелчок курсором */
   if(c.a&&!o.a)setTimeout(()=>{if(performance.now()-ptr>2500&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},120);
   if(c.r&&!o.r)fi=(fi+1)%F.length;if(b(4)&&b(5))both=true}
