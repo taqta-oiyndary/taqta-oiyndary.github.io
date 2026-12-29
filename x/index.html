@@ -11,13 +11,15 @@ body{background:#0e1030;color:#fff;font:600 2.6vh/1.3 Rubik,"Segoe UI",Arial,san
 #m{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4.5vh;padding:4vh 4vw}
 h1{font-size:7vh;font-weight:900;line-height:1}
 #c{display:flex;gap:2.6vw;justify-content:center;width:100%}
+/* больше четырёх игр: сетка в два-три ряда */
+#m.g{gap:2.6vh;padding:2.5vh 3vw}#m.g h1{font-size:5.4vh}#m.g #c{flex-wrap:wrap;gap:2.6vh 1.6vw}#m.g .k{flex:0 0 calc((100% - (var(--n) - 1)*1.6vw)/var(--n) - .1px);border-radius:2.2vh}#m.g .k div{padding:1vh .9vw 1.2vh}#m.g .k b{font-size:2.9vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#m.g .k i{font-size:2.1vh;margin-top:0}#m.g #h{font-size:2.6vh}
 .k{flex:0 1 40vw;min-width:0;background:#1d2152;border:.7vh solid #1d2152;border-radius:3vh;overflow:hidden;color:#fff;font:inherit;padding:0;text-align:left;cursor:pointer;opacity:.72;transition:transform .15s,opacity .15s}
 .k.on{border-color:#ffd23e;opacity:1;transform:scale(1.04)}.k:focus{outline:none}
 .k img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .k div{padding:2vh 1.6vw 2.4vh}.k b{display:block;font-size:4.2vh;font-weight:800;line-height:1.15}.k i{display:block;font-style:normal;color:#ffd23e;min-height:1.3em;margin-top:.6vh}
 #h{color:#c3c8f5;text-align:center;font-size:3vh}#h b{color:#fff}
 #f{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0e1030;display:none}
-@media (max-aspect-ratio:1/1){#c{flex-direction:column;align-items:center}.k{flex:none;width:min(84vw,48vh)}}
+@media (max-aspect-ratio:1/1){#c{flex-direction:column;align-items:center}.k{flex:none;width:min(84vw,48vh)}#m.g{overflow:auto;justify-content:flex-start}}
 </style><meta name="robots" content="noindex,nofollow,noarchive"><style>:root,*{forced-color-adjust:none}html{overflow:hidden;touch-action:none}body{transform-origin:0 0;width:100%}</style><script>
 /* только копия для сайта: страница /x/ (меню) и сами игры. Игра внутри меню живёт в iframe: полный экран и режим геймпада держит меню */
 (()=>{
@@ -48,21 +50,24 @@ function tick(t){if(document.body){fit();hint();let both=false;
 requestAnimationFrame(tick)})()</script></head><body>
 <div id="m"><h1>Во что играем?</h1><div id="c"></div><div id="h"></div></div>
 <script>
-const G=[{"id": "koster", "t": "Ночь у костра", "v": "d9e40064"}, {"id": "tolkashki", "t": "Толкашки на льду", "v": "8631029f"}, {"id": "pryatki", "t": "Прятки в толпе", "v": "81120aa1"}];
+const G=[{"id": "koster", "t": "Ночь у костра", "v": "d9e40064"}, {"id": "tolkashki", "t": "Толкашки на льду", "v": "8631029f"}, {"id": "pryatki", "t": "Прятки в толпе", "v": "81120aa1"}, {"id": "nehvatit", "t": "На всех не хватит!", "v": "bcecd237"}];
 const $=i=>document.getElementById(i),C=$('c');let sel=0,fr=null,lastM=0,prev={},np=-1;
 const ls=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 try{const s=G.findIndex(g=>g.id===ls('x.last'));if(s>0)sel=s}catch(e){}
 try{navigator.storage.persist().catch(()=>{})}catch(e){}/* просим браузер не стирать рекорды и силы */
 G.forEach((g,i)=>{const b=document.createElement('button');b.className='k';b.innerHTML=`<img alt="" src="${g.id}.jpg?v=${g.v}"><div><b></b><i></i></div>`;b.querySelector('b').textContent=g.t;b.onclick=()=>{sel=i;show();play(false)};C.append(b)});
+/* ряды: ◀ ▶ по порядку, ▲ ▼ на ряд */
+const COLS=G.length<5?G.length:G.length<9?4:G.length<11?5:6;if(G.length>4){$('m').className='g';$('m').style.setProperty('--n',COLS)}
 function show(){[...C.children].forEach((b,i)=>{b.classList.toggle('on',i===sel);const s=G[i].id==='koster'&&ls('koster.sv');b.querySelector('i').textContent=s&&s.rec?'Рекорд: '+s.rec:''})}
 function help(n){$('h').innerHTML=n?`Геймпадов: <b>${n}</b> · <b>◀ ▶</b> выбрать · <b>A</b> играть<br>Из игры обратно сюда: держать <b>LB и RB</b>`:'Нажми любую кнопку на геймпаде<br>На компьютере: стрелки и Enter, обратно сюда F5'}
 function play(pad){if(fr)return;const g=G[sel];try{localStorage.setItem('x.last',JSON.stringify(g.id))}catch(e){}fr=document.createElement('iframe');fr.id='f';fr.allow='gamepad;fullscreen;autoplay;camera';fr.style.display='block';fr.onload=()=>{try{fr.contentWindow.focus()}catch(e){}};fr.src=g.id+'/?v='+g.v+(pad?'&g=1':'');document.body.append(fr);$('m').style.visibility='hidden';fr.focus()}
 window.__playing=()=>!!fr;
 window.__home=()=>{if(!fr)return;fr.remove();fr=null;$('m').style.visibility='';window.focus();show()};
 const move=d=>{const t=performance.now();if(t-lastM<170)return;lastM=t;sel=(sel+d+G.length)%G.length;show()};
-addEventListener('keydown',e=>{if(fr||e.ctrlKey||e.altKey||e.metaKey)return;const l=e.code==='ArrowLeft'||e.code==='ArrowUp',r=e.code==='ArrowRight'||e.code==='ArrowDown';if(l||r){e.preventDefault();move(l?-1:1)}else if((e.code==='Enter'||e.code==='Space')&&!e.repeat){e.preventDefault();play(np>0)}});
+const row=d=>{const R=Math.ceil(G.length/COLS);if(R<2)return;const t=performance.now();if(t-lastM<170)return;lastM=t;const r=(Math.floor(sel/COLS)+d+R)%R;sel=Math.min(G.length-1,r*COLS+sel%COLS);show()};
+addEventListener('keydown',e=>{if(fr||e.ctrlKey||e.altKey||e.metaKey)return;const l=e.code==='ArrowLeft',r=e.code==='ArrowRight';if(e.code==='ArrowUp'||e.code==='ArrowDown'){e.preventDefault();row(e.code==='ArrowUp'?-1:1)}else if(l||r){e.preventDefault();move(l?-1:1)}else if((e.code==='Enter'||e.code==='Space')&&!e.repeat){e.preventDefault();play(np>0)}});
 function loop(){const D=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(q=>q&&q.connected);if(D.length!==np){np=D.length;help(np)}
- for(const q of D){const b=i=>!!(q.buttons[i]&&q.buttons[i].pressed),x=q.axes[0]||0,o=prev[q.index]||{a:1},c={a:b(0)||b(9),l:x<-.55||b(14),r:x>.55||b(15)};prev[q.index]=c;if(fr)continue;if(c.l&&!o.l)move(-1);if(c.r&&!o.r)move(1);if(c.a&&!o.a){play(true);break}}
+ for(const q of D){const b=i=>!!(q.buttons[i]&&q.buttons[i].pressed),x=q.axes[0]||0,y=q.axes[1]||0,o=prev[q.index]||{a:1},c={a:b(0)||b(9),l:x<-.55||b(14),r:x>.55||b(15),u:y<-.6||b(12),d:y>.6||b(13)};prev[q.index]=c;if(fr)continue;if(c.l&&!o.l)move(-1);if(c.r&&!o.r)move(1);if(c.u&&!o.u)row(-1);if(c.d&&!o.d)row(1);if(c.a&&!o.a){play(true);break}}
  requestAnimationFrame(loop)}
 show();loop();
 </script></body></html>
