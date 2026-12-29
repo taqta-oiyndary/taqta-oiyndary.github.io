@@ -114,7 +114,7 @@ function resize(){const r=innerWidth/innerHeight;cv.height=Math.round(Math.min(i
  paintWater(w);
  setCam();if(floe)paintFloe()}
 function setCam(){const lob=mode==='lobby'||mode==='photo';cam.s=(lob?.74:1)*Math.min(1,W/1500);cam.x=W/2;cam.y=lob?500:470}
-const SQ=.8,THK=46,R0=425;
+const SQ=.8,THK=46,R0=425,RB=452,RW=RB-74;/* RB: льдина «Бомбы», RW: дальше бортик не пускает */
 /* ---------- фон: рисуется один раз, дальше только копируется ---------- */
 function rng(n){return()=>{n=(n*1103515245+12345)&0x7fffffff;return n/0x7fffffff}}
 const mix=(a,b,k)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),p=h(a),q=h(b);return'#'+p.map((v,i)=>Math.round(lerp(v,q[i],k)).toString(16).padStart(2,'0')).join('')};
@@ -143,7 +143,7 @@ let floe=null,ice=null,trail=null;
 function clip(P,nx,ny,d){const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],da=a[0]*nx+a[1]*ny-d,db=b[0]*nx+b[1]*ny-d;if(da<=0)o.push(a);if((da<0&&db>0)||(da>0&&db<0)){const k=da/(da-db);o.push([lerp(a[0],b[0],k),lerp(a[1],b[1],k)])}}return o}
 function makeFloe(kind){
  const a=rnd(0,TAU),b=rnd(0,TAU),hk=kind===3,kx=hk?1.4:kind===2?1.16:1,ky=hk?.82:kind===2?.86:1,out=[];
- for(let i=0;i<56;i++){const t=i/56*TAU;if(hk){const c=Math.cos(t),n=Math.sin(t),e=.42;out.push([Math.sign(c)*Math.pow(Math.abs(c),e)*600,Math.sign(n)*Math.pow(Math.abs(n),e)*352]);continue}const r=R0*(1+.03*Math.sin(3*t+a)+.025*Math.sin(5*t+b));out.push([Math.cos(t)*r*kx,Math.sin(t)*r*ky])}
+ for(let i=0;i<56;i++){const t=i/56*TAU;if(hk){const c=Math.cos(t),n=Math.sin(t),e=.42;out.push([Math.sign(c)*Math.pow(Math.abs(c),e)*600,Math.sign(n)*Math.pow(Math.abs(n),e)*352]);continue}if(kind===5){out.push([Math.cos(t)*RB,Math.sin(t)*RB]);continue}const r=R0*(1+.03*Math.sin(3*t+a)+.025*Math.sin(5*t+b));out.push([Math.cos(t)*r*kx,Math.sin(t)*r*ky])}
  const thin=kind===4,sd=[],n=thin?[1,6,12,18,24]:[1,6,11,16],rr=thin?[0,.23,.45,.67,.885]:[0,.31,.59,.86];
  for(let k=0;k<n.length;k++){const o=rnd(0,TAU);for(let i=0;i<n[k];i++){const t=o+(i+rnd(-.16,.16))/n[k]*TAU,r=R0*rr[k]*(k?rnd(.95,1.05):1);sd.push({k,x:Math.cos(t)*r*kx,y:Math.sin(t)*r*ky})}}
  const C=sd.map((s,i)=>{let P=out;sd.forEach((q,j)=>{if(j!==i){const nx=q.x-s.x,ny=q.y-s.y;P=clip(P,nx,ny,(q.x*q.x+q.y*q.y-s.x*s.x-s.y*s.y)/2)}});
@@ -179,7 +179,11 @@ function paintFloe(keep,one){
  /* желобки между плитами: тень и блик рядом */
  for(const c of A){path(ice,c.P,1.6,2);ice.strokeStyle='#ffffffd0';ice.lineWidth=2.6*k;ice.stroke()}for(const c of A){path(ice,c.P,0,0);ice.strokeStyle='#9bcfe4b0';ice.lineWidth=2.2*k;ice.stroke()}
  /* общий свет: солнце слева сверху */
- const q=ice.createLinearGradient(cam.x-R0*k,cam.y-R0*SQ*k,cam.x+R0*k,cam.y+R0*SQ*k);q.addColorStop(0,'#fff3d85c');q.addColorStop(.42,'#ffffff00');q.addColorStop(1,'#4f9ed042');all(0);ice.fillStyle=q;ice.fill();for(const c of A)if(c.hp===1)cracks(ice,c);if(floe.kind===3)rink(ice);ice.restore()}
+ const q=ice.createLinearGradient(cam.x-R0*k,cam.y-R0*SQ*k,cam.x+R0*k,cam.y+R0*SQ*k);q.addColorStop(0,'#fff3d85c');q.addColorStop(.42,'#ffffff00');q.addColorStop(1,'#4f9ed042');all(0);ice.fillStyle=q;ice.fill();for(const c of A)if(c.hp===1)cracks(ice,c);if(floe.kind===3)rink(ice);if(floe.kind===5)bank(ice);ice.restore()}
+/* снежный бортик вокруг льдины в «Бомбе»: в воду не сбежать */
+function bank(c){const k=cam.s,R=RB-20,a=(oy,w,col)=>{c.beginPath();c.ellipse(cam.x,cam.y+oy*k,R*k,R*SQ*k,0,0,TAU);c.lineWidth=w*k;c.strokeStyle=col;c.stroke()};
+ a(9,40,'#1b578a40');a(2,34,'#5fb9da');a(-10,33,'#d7effa');a(-15,21,'#ffffff');
+ for(let i=0;i<40;i++){const t=i/40*TAU,x=cam.x+Math.cos(t)*R*k,y=cam.y+(Math.sin(t)*R*SQ-15)*k;c.fillStyle='#ffffff';ell(c,x,y,(15+i*7%6)*k,(11+i*5%4)*k);c.fillStyle='#b9dcec70';ell(c,x+3*k,y+6*k,8*k,3*k)}}
 function rink(c){c.save();c.translate(cam.x,cam.y);c.scale(cam.s,cam.s*SQ);c.lineJoin='round';const box=(d,x)=>{c.beginPath();c.roundRect(-HX-d,-HY-d,(HX+d)*2,(HY+d)*2,HC+d)};
  c.save();box(0);c.clip();c.fillStyle='#ffffff66';c.fillRect(-HX,-HY,HX*2,HY*2);c.lineWidth=9;c.strokeStyle='#f2606ab0';c.beginPath();c.moveTo(0,-HY);c.lineTo(0,HY);c.stroke();c.strokeStyle='#4d8dffa0';c.beginPath();for(const x of[-210,210]){c.moveTo(x,-HY);c.lineTo(x,HY)}c.stroke();c.lineWidth=6;c.strokeStyle='#4d8dffa0';c.beginPath();c.arc(0,0,92,0,TAU);c.stroke();c.fillStyle='#4d8dffb0';ell(c,0,0,10,10);
  for(const s of[-1,1]){c.fillStyle=s<0?'#f0443e30':'#2f74ff30';c.strokeStyle=s<0?'#f0443ea0':'#2f74ffa0';c.beginPath();c.arc(s*HX,0,140,0,TAU);c.fill();c.stroke()}c.restore();
@@ -209,10 +213,10 @@ function join(d){let p=P.find(p=>p.lost)||P.find(p=>!p.dev&&(mode==='lobby'||p.b
 const padsN=()=>[...(navigator.getGamepads?navigator.getGamepads():[])].filter(q=>q&&q.connected).length;
 function startMatch(){if(!P.some(p=>p.dev)){const D=read().filter(d=>d.id[0]==='g');if(D.length)D.forEach(d=>join(d.id));else join('k1')}const n=P.filter(p=>p.dev).length;if(n+(S.bots?4-n:0)<(S.gm===6?1:2)){say(L().need,3500);sfx('no');return}
  P.forEach(p=>{p.bot=!p.dev&&S.bots>0;p.score=p.kills=0;p.lost=false});if(S.gm===2||S.gm===3)for(const t of[0,1])if(!P.some(p=>team(p)===t&&(p.dev||p.bot)))P[t].bot=true;roundN=0;bag=[];wins=[];first=true;mode='play';winner=null;gk='push';setCam();startRound();ui()}
-function startRound(){roundN++;gk=pickGame();extra=false;fish=[];nextF=0;puck=gk==='hock'?{x:0,y:0,vx:0,vy:0,by:null,a:0}:null;makeFloe(gk==='hock'?3:gk==='fish'?1:gk==='ice'?4:gk==='bomb'||gk==='bear'?0:roundN===1?0:[0,1,2,0,2,1][(roundN-1)%6]);if(gk!=='push'&&gk!=='ice')floe.C.forEach(c=>c.at=1e9);const A=active();P.forEach(p=>p.st='off');A.forEach((p,k)=>{spawn(p,k,A.length);p.fish=0;if(gk==='hock'){const s=team(p)?1:-1,m=A.filter(q=>team(q)===team(p));p.x=s*250;p.y=m.length>1?(m.indexOf(p)?120:-120):0;p.a=s>0?Math.PI:0}});const nw=S.gm===3&&(gk==='bomb'||gk==='ice')&&!seen[gk];rt=nw?-3.2:first?-2.4:S.gm===3?-1.9:-.9;if(nw){seen[gk]=1;say(L().tags[GI[gk]],3600);$('hint').style.bottom='2vh'}bomb=gk==='bomb'?{o:null,w:.5,n:0}:null;bear=gk==='bear'?newBear():null;if(bear)lives=LIVES[A.length];if(!first&&S.gm===3)big(L().gm[GI[gk]],'#fff',nw?2700:1500,.8);first=false;phase='go';slow=0;parts=[];clearEnts();cnt=null;ui()}
+function startRound(){roundN++;gk=pickGame();extra=false;fish=[];nextF=0;puck=gk==='hock'?{x:0,y:0,vx:0,vy:0,by:null,a:0}:null;makeFloe(gk==='hock'?3:gk==='fish'?1:gk==='ice'?4:gk==='bomb'?5:gk==='bear'?0:roundN===1?0:[0,1,2,0,2,1][(roundN-1)%6]);if(gk!=='push'&&gk!=='ice')floe.C.forEach(c=>c.at=1e9);const A=active();P.forEach(p=>p.st='off');A.forEach((p,k)=>{spawn(p,k,A.length);p.fish=0;if(gk==='hock'){const s=team(p)?1:-1,m=A.filter(q=>team(q)===team(p));p.x=s*250;p.y=m.length>1?(m.indexOf(p)?120:-120):0;p.a=s>0?Math.PI:0}});const nw=S.gm===3&&(gk==='bomb'||gk==='ice')&&!seen[gk];rt=nw?-3.2:first?-2.4:S.gm===3?-1.9:-.9;if(nw){seen[gk]=1;say(L().tags[GI[gk]],3600);$('hint').style.bottom='2vh'}bomb=gk==='bomb'?{o:null,w:.5,n:0}:null;bear=gk==='bear'?newBear():null;if(bear)lives=LIVES[A.length];if(!first&&S.gm===3)big(L().gm[GI[gk]],'#fff',nw?2700:1500,.8);first=false;phase='go';slow=0;parts=[];clearEnts();cnt=null;ui()}
 let phase='go',phT=0,cnt=null,gk='push',wins=[],fish=[],nextF=0,puck=null,extra=false,bag=[];
 const GI={push:0,fish:1,hock:2,bomb:4,ice:5,bear:6},LIVES=[0,5,7,9,10],target=()=>S.gm===6?0:S.gm===1||S.gm===4?3:5,HX=520,HY=300,HC=140,GW=95,team=p=>p.i%2;
-function pickGame(){if(S.gm!==3)return['push','fish','hock','','bomb','ice','bear'][S.gm];if(!bag.length){bag=['push','fish','hock','bomb','ice'];for(let i=4;i;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag[4]===gk&&roundN>1)bag.reverse()}return bag.pop()}
+function pickGame(){if(S.gm!==3)return['push','fish','hock','','bomb','ice','bear'][S.gm];if(!bag.length){bag=['push','fish','hock','bomb'];for(let i=3;i;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag[3]===gk&&roundN>1)bag.reverse()}return bag.pop()}
 
 function endRound(w){phase='done';phT=0;slow=.6;if(w&&gk==='hock'){P.forEach(p=>{if(team(p)===team(w)&&active().includes(p))p.score++});ui(w);sfx('point');big(L().goal,COL[w.i].c,1500,1.2)}else if(w){w.score++;ui(w);sfx('point');big(L().round(L().names[w.i]),COL[w.i].c,1500,.55)}else{big(L().draw,'#fff',1500,.7);sfx('no')}}
 function endBear(won){const A=active(),x=[-150,150,-450,450];endMatch(won?A:[]);A.forEach((p,i)=>{if(won){p.x=(i-(A.length-1)/2)*165;p.y=-30}else{p.st='swim';p.sw=9;p.back=false;p.x=(i%2?1:-1)*580;p.y=i<2?-70:150}});bear=newBear();bear.end=1;if(won){bear.st='swim';bear.x=545;bear.y=-20;bear.back=false}else bear.y=60;ui()}
@@ -220,7 +224,7 @@ function endMatch(ws){const w=ws[0]||null;wins=ws;mode='end';winner=w;fish=[];pu
 
 /* ---------- физика ---------- */
 /* сила толчка растёт по ходу раунда: сначала возня, под конец каждый удар опасен */
-const TUN={dash:450,hit:230,grow:11,stun:.22,sd:2.6,q1:.09,q2:.3};
+const TUN={dash:450,hit:230,grow:11,stun:.22,sd:2.6,q1:.09,q2:.3,bs:1.35,bs2:1.48};
 function push(p){if(p.cd>0||p.st!=='on'||p.stun>.12)return;const m=hyp(p.in.x,p.in.y);if(m>.25)p.a=Math.atan2(p.in.y,p.in.x);if(p.ammo>0){throwBall(p);return}p.vx+=Math.cos(p.a)*TUN.dash;p.vy+=Math.sin(p.a)*TUN.dash;p.cd=.85;p.dash=.32;p.sq=1;sfx('dash');for(let i=0;i<5;i++)snow(p.x-Math.cos(p.a)*30,p.y-Math.sin(p.a)*30,60)}
 const bearOn=()=>bear&&(bear.st==='walk'||bear.st==='roar'||bear.st==='charge'||bear.st==='tired');
 function throwBall(p){p.ammo--;p.cd=.38;let a=p.a,bd=1e9;/* лёгкая помощь в прицеле */
@@ -250,6 +254,7 @@ function stepFish(dt){
  fish=fish.filter(f=>!f.dead);respawn(1.1)}
 function respawn(tm){
  for(const p of P)if(p.st==='swim'&&p.sw>tm&&!p.out){let C=floe.C.filter(c=>c.st===0&&!c.bite);if(bearOn()){const F=C.filter(c=>hyp(c.x-bear.x,c.y-bear.y)>240&&c.k<3);if(F.length)C=F}const c=C[Math.floor(Math.random()*C.length)];if(c){const n=p.fish;p.inv=gk==='bear'?3:0;spawn(p,0,4);p.x=c.x;p.y=c.y;p.z=0;p.fish=n;for(let i=0;i<8;i++)snow(p.x,p.y,110)}}}
+function rim(p){const r=hyp(p.x,p.y);if(r<=RW)return;const nx=p.x/r,ny=p.y/r,v=p.vx*nx+p.vy*ny;p.x=nx*RW;p.y=ny*RW;if(v>0){const q=v>260?1.35:1;p.vx-=nx*v*q;p.vy-=ny*v*q;if(v>260){sfx('bump',v);for(let i=0;i<5;i++)snow(p.x+nx*35,p.y+ny*35,110)}}}
 /* ---------- бомба: рывком передаёшь её другому ---------- */
 const alive=()=>active().filter(p=>!p.out);
 function passBomb(v,by){const b=bomb;if(!b||b.o!==by||b.lock>0||v.out||phase!=='on')return;const q=bombAt();b.fx=q[0];b.fy=q[1];b.fz=q[2];b.o=v;b.u=0;b.lock=.45;if(S.gm===4)by.kills++;sfx('throw');buzz(v,.9,220)}
@@ -328,9 +333,9 @@ function step(dt){
    if(!live)p.in.a=false;if((p.bot||p.lost)&&live)think(p,dt);
    let ix=live?p.in.x:0,iy=live?p.in.y:0,m=hyp(ix,iy);if(m>1){ix/=m;iy/=m;m=1}
    if(live&&p.in.a)push(p);p.in.a=false;
-   const k=p.stun>0?.25:bomb&&bomb.o===p?1.17:1;p.vx+=ix*980*k*dt;p.vy+=iy*980*k*dt;if(wind){const w=wind.f*(p.big>0?120:340)*dt;p.vx+=wind.x*w;p.vy+=wind.y*w}const dr=Math.exp(-(p.dash>0?1.4:p.stun>0?TUN.sd:2.6)*dt);p.vx*=dr;p.vy*=dr;
+   const k=p.stun>0?.25:bomb&&bomb.o===p?alive().length<3?TUN.bs2:TUN.bs:1;p.vx+=ix*980*k*dt;p.vy+=iy*980*k*dt;if(wind){const w=wind.f*(p.big>0?120:340)*dt;p.vx+=wind.x*w;p.vy+=wind.y*w}const dr=Math.exp(-(p.dash>0?1.4:p.stun>0?TUN.sd:2.6)*dt);p.vx*=dr;p.vy*=dr;
    if(m>.2&&p.dash<=0&&p.stun<=0){let d=Math.atan2(iy,ix)-p.a;d=Math.atan2(Math.sin(d),Math.cos(d));p.a+=d*Math.min(1,dt*14)}
-   const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;const sp=hyp(p.vx,p.vy);p.w+=dt*(3+sp*.035);
+   const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;if(floe.kind===5)rim(p);const sp=hyp(p.vx,p.vy);p.w+=dt*(3+sp*.035);
    const cc=chunkAt(p.x,p.y),hop=gk==='ice'&&p.dash>0&&p.stun<=0;if(gk==='ice'){p.z=hop?Math.max(p.z,Math.sin(Math.min(1,(.32-p.dash)/.32)*Math.PI)*40):Math.max(0,p.z-420*dt);if(phase==='on'&&!hop){if(p.ch!==cc){p.ch=cc;p.chT=0;touch(cc)}else if((p.chT+=dt)>.95){p.chT=0;touch(cc)}}}
    if(!cc&&!hop){p.st='fall';p.blast=0;if(gk==='bear'&&phase==='on'){lives--;if(lives<=0){phase='done';phT=0;slow=.5;sfx('no')}}p.vz=130;p.z=0;p.back=(p.y<0||(floe.hole&&hyp(p.x,p.y)<150));p.ammo=0;sfx('fall');
     if(mode==='play'&&gk==='fish'){p.fish=Math.max(0,p.fish-3)}if(p.by&&p.byT<2.6&&mode==='play'&&(gk==='push'||gk==='ice'))p.by.kills++}
@@ -340,7 +345,7 @@ function step(dt){
   }else if(p.st==='swim'){p.sw+=dt;const r=hyp(p.x,p.y)||1;if(!(floe.hole&&r<150&&p.back)){let near=false;for(const c of floe.C)if(c.st<2&&hyp(c.x-p.x,c.y-p.y)<125){near=true;break}if(near&&r<R0*1.2){p.x+=p.x/r*130*dt;p.y+=p.y/r*130*dt}}
    if(lob&&p.sw>.9){spawn(p,p.i,4);p.z=0}}
  }
- for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const a=P[i],b=P[j];if(a.st!=='on'||b.st!=='on')continue;let dx=b.x-a.x,dy=b.y-a.y,d=hyp(dx,dy);const rs=RP*(a.gs+b.gs);if(d>=rs)continue;if(d<.01){dx=1;dy=0;d=1}const nx=dx/d,ny=dy/d,ab=a.big>0,bb=b.big>0,ka=ab===bb?.5:ab?.12:.88,kb=1-ka,ov=rs-d;a.x-=nx*ov*ka;a.y-=ny*ov*ka;b.x+=nx*ov*kb;b.y+=ny*ov*kb;
+ for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const a=P[i],b=P[j];if(a.st!=='on'||b.st!=='on')continue;let dx=b.x-a.x,dy=b.y-a.y,d=hyp(dx,dy);const rs=RP*(a.gs+b.gs);if(d>=rs)continue;if(d<.01){dx=1;dy=0;d=1}const nx=dx/d,ny=dy/d,ab=a.big>0,bb=b.big>0,ka=ab===bb?.5:ab?.12:.88,kb=1-ka,ov=rs-d;a.x-=nx*ov*ka;a.y-=ny*ov*ka;b.x+=nx*ov*kb;b.y+=ny*ov*kb;if(floe.kind===5){rim(a);rim(b)}
   const rv=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rv<=0)continue;const co=gk==='bear'&&mode==='play',ad=!co&&a.dash>0||(ab&&!co&&!bb&&rv>150&&b.stun<=0),bd=!co&&b.dash>0||(bb&&!co&&!ab&&rv>150&&a.stun<=0);a.vx-=rv*ka*nx;a.vy-=rv*ka*ny;b.vx+=rv*kb*nx;b.vy+=rv*kb*ny;
   const pw=mode==='play'?power():500,hit=(v,by,s)=>{if(v.big>0&&!(by.big>0)){by.dash=0;return}const f=Math.abs(s),n=(v.vx*nx+v.vy*ny)*Math.sign(s),q=pw*f-n;v.vx+=nx*Math.sign(s)*q;v.vy+=ny*Math.sign(s)*q;v.stun=TUN.stun;v.dash=0;by.dash=0;if(gk==='fish'&&mode==='play')dropFish(v,2);if(bomb)passBomb(v,by);buzz(v,.8,180);buzz(by,.35,90)};
   if(ad&&!bd)hit(b,a,1);else if(bd&&!ad)hit(a,b,-1);else if(ad&&bd){hit(b,a,.8);hit(a,b,-.8)}
@@ -354,7 +359,7 @@ function stepParts(dt){for(const q of parts){q.t+=dt;if(!q.ring&&!q.rip&&!q.txt)
 /* ---------- боты ---------- */
 function think(p,dt){const A=p.ai,hard=S.bots===2;A.t-=dt;
  const safe=(x,y)=>{const c=chunkAt(x,y);return c&&c.st===0&&!c.bite};
- if(gk==='hock'){thinkHock(p,dt,hard);return}if(gk==='ice'){thinkIce(p,dt,hard);return}if(mode==='play'&&gk==='bomb'){thinkBomb(p,dt,hard,safe);return}if(mode==='play'&&gk==='bear'){thinkBear(p,dt,hard,safe);return}
+ if(gk==='hock'){thinkHock(p,dt,hard);return}if(gk==='ice'){thinkIce(p,dt,hard);return}if(mode==='play'&&gk==='bomb'){thinkBomb(p,dt,hard,(x,y)=>hyp(x,y)<RW+6);return}if(mode==='play'&&gk==='bear'){thinkBear(p,dt,hard,safe);return}
  const fx=p.x+p.vx*.38,fy=p.y+p.vy*.38,here=safe(p.x,p.y);
  if(A.t<=0||!here){A.t=hard?rnd(.07,.14):rnd(.18,.36);
   let best=null,bd=1e9,cx=0,cy=0;for(const c of floe.C)if(c.st===0&&!c.bite){const d=hyp(c.x-p.x,c.y-p.y)+(c.k*60);if(d<bd){bd=d;best=c}}
@@ -602,7 +607,7 @@ function ui(gain){const l=L(),lob=mode==='lobby',pn=padsN(),kbd=!pn,free=[];{con
  html($('bFull'),'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>');
  const h=$('hint');if(!sayT){let t='';if(mode==='photo')t=photoMsg?l.camw:kbd?l.camk:l.cam;else{const k1=P.some(p=>p.dev==='k1'),k2=P.some(p=>p.dev==='k2');if(lob)t=!P.some(p=>p.dev)&&kbd?l.enter:k2?l.ctl2:k1?l.ctl+l.ctlGo:!AC||AC.state!=='running'?l.snd:'';else if(mode==='play'&&roundN<=2)t=k2?l.ctl2:k1?l.ctl:''}h.style.bottom=mode==='photo'?'19vh':lob?'12.5vh':'2vh';h.textContent=t;h.classList.toggle('on',!!t)}}
 function full(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
-const gmNext=k=>{const O=[0,1,2,4,5,6,3];S.gm=O[(O.indexOf(S.gm)+k+7)%7];store.s('gm',S.gm);sfx('tick');ui()};
+const gmNext=k=>{const O=[0,1,2,4,6,3];/* 5 «Тонкий лёд» убран 29.12 */S.gm=O[(O.indexOf(S.gm)+k+6)%6];store.s('gm',S.gm);sfx('tick');ui()};
 const click=(id,f)=>$(id).addEventListener('click',e=>{e.currentTarget.blur();audio();f()});
 click('go',startMatch);click('ph',photoOpen);click('gm',()=>gmNext(1));click('bots',()=>{S.bots=(S.bots+1)%3;store.s('bots',S.bots);ui()});
 click('again',startMatch);click('home',toLobby);click('resume',()=>pause(false));click('quit',()=>{pause(false);toLobby()});click('bFull',full);
@@ -617,5 +622,5 @@ function loop(t){requestAnimationFrame(loop);if(hold)return;const dt=Math.min(.0
  if(t-last<200){ft=lerp(ft,t-last,.03);if(++ftN>240&&ft>21&&maxH>620&&!document.hidden){maxH=maxH>900?900:maxH>720?720:600;ftN=0;ft=16;resize()}}else ftN=0;
  last=t;tick(dt)}
 window.__t={TUN,giftAt:(x,y,k)=>gifts.push({x,y,z:0,t:0,k}),startOrca,blow:(x,y)=>wind={x,y,t:.6,l:4.8,f:0},get ev(){return{gifts,balls,orca,wind,fish,puck,gk,bomb,bear,lives}},BT,LIVES,thinkAll:v=>P.forEach(p=>p.bot=v),P,S,step,draw,tick,hold:v=>hold=v,get s(){return{mode,phase,rt,roundN,T,maxH,ft}},floe:()=>floe,startMatch,toLobby};
-resize();makeFloe(0);ui();document.fonts.ready.then(ui);requestAnimationFrame(loop);
+if(S.gm===5)S.gm=0;resize();makeFloe(0);ui();document.fonts.ready.then(ui);requestAnimationFrame(loop);
 </script></body></html>
