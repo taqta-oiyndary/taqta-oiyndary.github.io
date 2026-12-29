@@ -14,6 +14,8 @@ html,body{height:100%;overflow:hidden;background:#0e1b3d;-webkit-user-select:non
 </style><meta name="robots" content="noindex,nofollow,noarchive"><style>:root,*{forced-color-adjust:none}html{overflow:hidden;touch-action:none}body{transform-origin:0 0;width:100%}</style><script>
 /* только копия для сайта: страница /x/ (меню) и сами игры. Игра внутри меню живёт в iframe: полный экран и режим геймпада держит меню */
 (()=>{
+/* прямой адрес игры на сайте: открываем её внутри меню, иначе при выходе слетят полный экран и режим геймпада */
+if(!window.__menu&&window.parent===window&&location.hostname==='taqta.app'&&!/[?&]solo/.test(location.search)){location.replace('../#'+location.pathname.split('/').filter(Boolean).pop());return}
 const IN=(()=>{try{return window.parent!==window&&!!window.parent.__menu}catch(e){return false}})(),MENU=!!window.__menu;
 if(/Xbox/i.test(navigator.userAgent)||/[?&]g=1/.test(location.search))window.KOSTER_SRV=window.PRY_SRV=1;/* подписи кнопками геймпада */
 try{navigator.gamepadInputEmulation='gamepad'}catch(e){}
@@ -22,17 +24,24 @@ let ptr=-1e9;const mv=()=>{ptr=performance.now();if(IN)window.parent.__ptr()};if
 for(const k of['pointermove','pointerdown','mousemove'])addEventListener(k,e=>{if(e.isTrusted&&(k==='pointerdown'||e.movementX||e.movementY))mv()},true);
 if(IN)return;
 /* B на приставке может работать как «назад»: не выпускаем из игры */
-let g=0;const push=()=>{if(!g){g=1;history.pushState(1,'')}};addEventListener('gamepadconnected',push);addEventListener('pointerdown',push);addEventListener('popstate',()=>{if(g)history.pushState(1,'')});
+let g=0;const push=()=>{if(!g){g=1;history.pushState(1,'')}};addEventListener('gamepadconnected',push);addEventListener('pointerdown',push);/* «назад» курсором Edge = к списку игр; а если это сама кнопка B в игре, остаёмся */
+let bT=-1e9;addEventListener('popstate',()=>{if(g)history.pushState(1,'');if(MENU&&window.__playing())setTimeout(()=>{const n=performance.now();if(n-ptr<6000||n-bT>1500)window.__home()},200)});
 /* браузер увеличил страницу (лупа): ужимаем её обратно ровно в видимую часть экрана */
 const vv=window.visualViewport,F=[1,.8,.65,.5,.4,.3],XB=/Xbox/i.test(navigator.userAgent);let fi=0,was='',prev={},tip=null,tv='',ex=null,h0=0;
 function fit(){const s=vv?vv.scale:1,x=vv?vv.offsetLeft:0,y=vv?vv.offsetTop:0,k=F[fi]/s,t=Math.abs(k-1)<.005&&x<1&&y<1?'':`translate(${x}px,${y}px) scale(${k})`;if(t!==was){was=t;document.body.style.transform=t}}
 const bar=(id,css)=>{const e=document.createElement('div');e.id=id;e.style.cssText='position:fixed;left:50%;transform:translateX(-50%);max-width:86vw;padding:1.6vh 2.4vw;border-radius:2vh;font:700 3.2vh/1.25 Rubik,"Segoe UI",Arial,sans-serif;text-align:center;z-index:99;pointer-events:none;display:none;'+css;document.body.append(e);return e};
 /* ездит курсор = Edge в режиме просмотра: подсказываем, как включить геймпад (на компьютере мышь — обычное дело, там молчим) */
 function hint(){const v=!XB?'':!document.hasFocus()?'Игра не слышит геймпад. Нажми кнопку Xbox и закрой меню, потом держи ☰':performance.now()-ptr<7000?'Ездит курсор? Держи ☰, пока не откроется меню, выбери Use game controls (игровое управление) и нажми A':'';if(v===tv)return;tv=v;tip=tip||bar('tipx','top:1.5vh;background:#ffd23e;color:#141236');tip.textContent=v;tip.style.display=v?'block':'none'}
-/* LB и RB вместе 1,5 с = к списку игр */
-function exit(n,t){const on=n&&(!MENU||window.__playing());if(!on){h0=0;if(ex)ex.style.display='none';return}if(h0<0)return;if(!h0)h0=t;const k=(t-h0)/1500;if(k<.15)return;ex=ex||bar('exx','bottom:4vh;background:#141236;color:#fff;border:.4vh solid #ffd23e');ex.textContent='К списку игр: держи LB и RB '+'●'.repeat(Math.min(5,Math.ceil(k*5)))+'○'.repeat(Math.max(0,5-Math.ceil(k*5)));ex.style.display='block';if(k>=1){h0=-1;ex.style.display='none';MENU?window.__home():location.href='../'}}
-function tick(t){if(document.body){fit();hint();let both=false;
- for(const q of(navigator.getGamepads?navigator.getGamepads():[])){if(!q||!q.connected)continue;const o=prev[q.index]||{a:1,r:1},b=i=>!!(q.buttons[i]&&q.buttons[i].pressed),c={a:b(0),r:b(11)};prev[q.index]=c;push();
+/* LB и RB вместе 1 с = к списку игр (во всех играх, поэтому сами игры это сочетание не занимают) */
+const PAD=()=>window.__pad?window.__pad(11):'';let mT=0,sh='',bk=null;
+function exit(n,t){const on=n&&(!MENU||window.__playing());let v='';if(!on)h0=0;else if(h0>=0){h0=h0||t;const k=(t-h0)/1000;if(k>=.12)v='К списку игр: держи '+'●'.repeat(Math.min(5,Math.ceil(k*5)))+'○'.repeat(Math.max(0,5-Math.ceil(k*5)));if(k>=1){h0=-1;v='';mT=0;MENU?window.__home():location.href='../'}}
+ /* нажали ☰ в игре: напоминаем, как выйти */
+ if(!v&&MENU&&window.__playing()&&t<mT)v='К списку игр: держи вместе LB и RB';
+ if(v===sh)return;sh=v;ex=ex||bar('exx','bottom:3vh;background:#141236;color:#fff;border:.4vh solid #ffd23e;font-size:3.8vh');ex.innerHTML=v&&'<div style="display:flex;align-items:center;gap:1.6vw;white-space:nowrap">'+PAD()+'<span>'+v+'</span></div>';ex.style.display=v?'block':'none'}
+/* ездит курсор: выход одним щелчком, полный экран остаётся */
+function curs(){const on=MENU&&XB&&window.__playing()&&performance.now()-ptr<6000;if(!bk){if(!on)return;bk=document.createElement('button');bk.id='bkx';bk.textContent='◀ К списку игр';bk.style.cssText='position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);padding:2.4vh 4vw;border:0;border-radius:2.4vh;background:#ffd23e;color:#141236;font:800 4.6vh/1.2 Rubik,"Segoe UI",Arial,sans-serif;z-index:98;cursor:pointer';bk.onclick=()=>{ptr=-1e9;window.__home()};document.body.append(bk)}bk.style.display=on?'block':'none'}
+function tick(t){if(document.body){fit();hint();curs();let both=false;
+ for(const q of(navigator.getGamepads?navigator.getGamepads():[])){if(!q||!q.connected)continue;const o=prev[q.index]||{a:1,r:1,s:1},b=i=>!!(q.buttons[i]&&q.buttons[i].pressed),c={a:b(0),r:b(11),s:b(9)};prev[q.index]=c;push();if(b(1))bT=performance.now();if(c.s&&!o.s)mT=performance.now()+5000;
   /* ☰ не трогаем: её долгое нажатие открывает меню Edge с режимом геймпада. Полный экран по A только если это не щелчок курсором */
   if(c.a&&!o.a)setTimeout(()=>{if(performance.now()-ptr>2500&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},120);
   if(c.r&&!o.r)fi=(fi+1)%F.length;if(b(4)&&b(5))both=true}
@@ -319,7 +328,7 @@ function startTask(t){t=t||nextTask();G={t,neg:false,boss:false};const ht=heatN(
  G.new=!seenT[t.id];seenT[t.id]=1;G.li=G.new?(SV.done[t.id]?1.9:2.5):1.3;if(md==='one'&&num)G.li=.7;if(G.neg||G.boss)G.li+=.4;G.dur=G.boss?t.db:G.neg&&t.neg.d||t.d;G.win=G.neg&&t.neg.win!==undefined?t.neg.win:!!t.win;
  G.com={R:rng(ri(1e6))};if(t.mk)t.mk(G.com,G.boss?4:ht,G.neg,G.dur);
  for(const p of act()){const q=p.q={p,h:G.boss?4:p.kid?Math.max(0,ht-2):ht,neg:G.neg,t:0,ok:null,lim:G.dur,vel:vel()*(p.kid&&!t.ar?.8:1),com:G.com,fx:[],shk:0,right:-1,skip:p.out&&md==='one',err:p.bot&&Math.random()<BOTERR(),rt:rnd(1.1,2.2)*Math.min(1.3,G.dur/5)};if(window.PERF){q.err=false;q.rt=.7}clr(p.in);if(q.skip)q.ok=false;p.add=0;p.lost1=false}
- if(t.ar)arInit(t);for(const p of act())if(t.init)t.init(p.q,p.q.h);
+ /* own: у каждого своя загадка, чтобы не подсмотреть у соседа */if(t.own)for(const p of act())t.mk(p.q.com={},p.q.h,G.neg,G.dur);if(t.ar)arInit(t);for(const p of act())if(t.init)t.init(p.q,p.q.h);
  GT=0;phase='intro';phT=0;HOT=false;sfx(G.boss?'alarm':'call')}
 const BOTERR=()=>.13+.03*circle();
 const win=q=>{if(q.ok!==null)return;q.ok=true;q.tm=GT*(q.p.kid?.8:1);sfx('ok');fxb(q,q.fx0||0,q.fy0||0,16,['#fff','#ffe27a',COL[q.p.i].c],300)},lose=q=>{if(q.ok!==null)return;q.ok=false;q.tm=99;q.shk=.45;sfx('hurt');buzz(q.p,.8,220)};
@@ -574,7 +583,7 @@ def({id:'cut',c:'abxy',head:1,d:5.4,nomod:['flip','spin'],col:'#5a6278',pat:2,ru
 def({id:'shadow',c:'abxy',head:1,d:5.6,col:'#8a6ad8',pat:0,ru:['Чья это тень?','Нажми его кнопку'],kk:['Бұл кімнің көлеңкесі?','Соның батырмасын бас'],
  init(q){q.o=shuf(HEROES).slice(0,4);q.right=ri(4);q.f=q.h>1&&ri(2)?-1:1},step:(q,dt,I)=>choose(q,I),
  draw(q){el(g,'#ffffff80',0,-84,120,94,0);const s=crit(q.o[q.right],0);put(q.ok===null?tint(s,'blk','#1a1040'):s,0,-4,1.5*q.f,1.5);base();opts(q,82,108,(i,x,y)=>put(crit(q.o[i],4),x,y+40,.88))},ai:(q,dt,I)=>aiCh(q,I)});
-def({id:'cups',c:'abxy',head:1,d:8,nomod:['flip','spin','dark'],col:'#3a9a7a',pat:2,ru:['Следи за шариком!','Под каким он стаканом?'],kk:['Допқа қара!','Доп қай стақанның астында?'],
+def({id:'cups',own:1,c:'abxy',head:1,d:8,nomod:['flip','spin','dark'],col:'#3a9a7a',pat:2,ru:['Следи за шариком!','Под каким он стаканом?'],kk:['Допқа қара!','Доп қай стақанның астында?'],
  mk(c,h){c.s=[];const n=lh(h,[3,4,5,6]);let l=-1;for(let i=0;i<n;i++){let k;do k=ri(3);while(k===l);l=k;c.s.push([[0,1],[1,2],[0,2]][k])}c.d=lh(h,[.52,.44,.38,.33]);c.b=ri(3);let b=c.b;for(const[x,y]of c.s)b=b===x?y:b===y?x:b;c.e=b},
  init(q){q.right=[0,2,3][q.com.e];q.te=1+q.com.s.length*q.com.d},
  step(q,dt,I){if(q.t>q.te){const k=press(I);if(k===0||k===2||k===3){q.ch=k;k===q.right?win(q):lose(q)}}},
@@ -607,9 +616,9 @@ def({id:'sort',c:'stick',head:1,d:6.4,db:11,boss:1,nomod:['flip','spin'],col:'#c
  step(q,dt,I){for(const f of q.f)f.t+=dt;if(I.d===0||I.d===1){const a=q.a[q.n];q.f.push({k:a[0],d:I.d,t:0});if(I.d===a[1]){q.n++;sfx('move');if(q.n>=q.a.length)win(q)}else lose(q)}},
  draw(q){I_('basket',-290,60,1.25);I_('basket',290,60,1.25);I_('apple',-290,112,.8);I_('car',290,112,.8);arrow(0,-290,-60,64+Math.sin(T*7)*5,'#ffd23f');arrow(1,290,-60,64+Math.sin(T*7)*5,'#ffd23f');for(const f of q.f)if(f.t<.25)I_(f.k,(f.d?1:-1)*f.t*1150,-20-Math.sin(f.t*12)*50,1.2,f.t*8);el(g,'#ffffff80',0,-14,92,92,0);if(q.ok===null&&q.a[q.n])I_(q.a[q.n][0],0,-14,1.75);q.a.slice(q.n+1,q.n+5).forEach((a,i)=>I_(a[0],-54+i*36,126,.4))},
  ai(q,dt,I){if(q.t>.5&&every(q,'b',.5)&&q.a[q.n])I.d=q.a[q.n][1]}});
-def({id:'blink',c:'abxy',head:1,d:8,nomod:['dark'],col:'#3c3a6a',pat:5,ru:['Сколько раз?','Считай, сколько раз мигнёт лампа'],kk:['Неше рет?','Шам неше рет жанғанын сана'],
+def({id:'blink',own:1,c:'abxy',head:1,d:8,nomod:['dark'],col:'#3c3a6a',pat:5,ru:['Сколько раз?','Считай, сколько раз мигнёт лампа'],kk:['Неше рет?','Шам неше рет жанғанын сана'],
  mk(c,h){c.n=lh(h,[2+ri(3),3+ri(3),4+ri(4),5+ri(4)]);c.a=[];let t=.4;for(let i=0;i<c.n;i++){c.a.push(t);t+=rnd(.36,.7)*lh(h,[1.2,1,.8,.75])}c.e=t+.1},init(q){q.o=fourNums(q.com.n,2);q.right=q.o.indexOf(q.com.n)},
- step(q,dt,I){for(const a of q.com.a)if(q.t>=a&&a>q.t-dt)sfx('tink');if(q.t>q.com.e)choose(q,I)},
+ step(q,dt,I){if(q.t>q.com.e)choose(q,I)},
  draw(q){const e=q.t>q.com.e&&phase!=='intro',on=phase!=='intro'&&q.com.a.some(a=>q.t>a&&q.t<a+.2),y=e?-90:-20,z=e?.75:1.2;if(on)put(glowS('#ffe27a'),0,y,1.9);base();g.save();g.translate(0,y);g.scale(z,z);rr(-26,50,52,44,8,'#9aa3b8','#1a1040',5);el(g,on?'#ffe94f':'#6a6890',0,0,62,62,6,0,'#1a1040');el(g,'#ffffff80',-22,-24,12,17,0,.5);g.restore();if(e)opts(q,82,96,(i,x,y)=>txt(q.o[i],x,y-6,64,'#1a1040',{w:900}));else me(q,-270,150,1.1)},
  ai(q,dt,I){if(q.t>q.com.e+q.rt*.5)I.e[BT[q.err?(q.right+1)%4:q.right]]=1}});
 def({id:'mem',c:'sa',head:1,d:7.4,nomod:['flip','spin','dark'],col:'#7a4ac8',pat:0,ru:['Запомни звёзды!','Потом открой их: стик и A'],kk:['Жұлдыздарды есте сақта!','Кейін аш: стик пен A'],
