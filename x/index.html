@@ -48,7 +48,7 @@ function tick(t){if(document.body){fit();hint();let both=false;
 requestAnimationFrame(tick)})()</script></head><body>
 <div id="m"><h1>Во что играем?</h1><div id="c"></div><div id="h"></div></div>
 <script>
-const G=[{"id": "koster", "t": "Ночь у костра", "v": "9b8420f5"}, {"id": "tolkashki", "t": "Толкашки на льду", "v": "8631029f"}, {"id": "pryatki", "t": "Прятки в толпе", "v": "3a336478"}];
+const G=[{"id": "koster", "t": "Ночь у костра", "v": "9b8420f5"}, {"id": "tolkashki", "t": "Толкашки на льду", "v": "8631029f"}, {"id": "pryatki", "t": "Прятки в толпе", "v": "81120aa1"}];
 const $=i=>document.getElementById(i),C=$('c');let sel=0,fr=null,lastM=0,prev={},np=-1;
 const ls=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 try{const s=G.findIndex(g=>g.id===ls('x.last'));if(s>0)sel=s}catch(e){}
