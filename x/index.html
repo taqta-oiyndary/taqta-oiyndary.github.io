@@ -8,25 +8,26 @@
 
 *{box-sizing:border-box;margin:0}html,body{height:100%}
 body{background:#0e1030;color:#fff;font:600 2.6vh/1.3 Rubik,"Segoe UI",Arial,sans-serif;overflow:hidden;position:relative}
-#m{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4.5vh;padding:4vh 4vw}
-h1{font-size:7vh;font-weight:900;line-height:1}
-#c{display:flex;gap:2.6vw;justify-content:center;width:100%}
-/* больше четырёх игр: сетка в два-три ряда */
-#m.g{gap:2.6vh;padding:2.5vh 3vw}#m.g h1{font-size:5.4vh}#m.g #c{flex-wrap:wrap;gap:2.6vh 1.6vw}#m.g .k{display:flex;flex-direction:column;justify-content:flex-start;flex:0 0 calc((100% - (var(--n) - 1)*1.6vw)/var(--n) - .1px);border-radius:2.2vh}#m.g .k div{padding:1vh .9vw 1.2vh}#m.g .k b{font-size:2.7vh}#m.g .k i{font-size:2.1vh;margin-top:0;min-height:0}#m.g #h{font-size:2.6vh}
-/* 25–32 игры: четыре ряда */
-#m.q{gap:1.3vh;padding:1.2vh 3vw}#m.q h1{font-size:4vh}#m.q #c{gap:1.3vh 1.4vw}#m.g.q .k{flex-basis:calc((100% - (var(--n) - 1)*1.4vw)/var(--n) - .1px);border-width:.5vh;border-radius:1.6vh}#m.q .k img{aspect-ratio:16/8.4}#m.g.q .k div{padding:.5vh .7vw .6vh}#m.g.q .k b{font-size:2.15vh;line-height:1.1}#m.g.q .k i{font-size:1.7vh}#m.g.q #h{font-size:2.2vh}#m.q #h svg{height:7vh!important}
-.k{flex:0 1 40vw;min-width:0;background:#1d2152;border:.7vh solid #1d2152;border-radius:3vh;overflow:hidden;color:#fff;font:inherit;padding:0;text-align:left;cursor:pointer;opacity:.72;transition:transform .15s,opacity .15s}
-.k.on{border-color:#ffd23e;opacity:1;transform:scale(1.04)}.k:focus{outline:none}
-.k img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
-.k div{padding:2vh 1.6vw 2.4vh}.k b{display:block;font-size:4.2vh;font-weight:800;line-height:1.15}.k i{display:block;font-style:normal;color:#ffd23e;min-height:1.3em;margin-top:.6vh}
-#h{color:#c3c8f5;text-align:center;font-size:3vh}#h b{color:#fff}
+#m{position:absolute;inset:0;display:flex;flex-direction:column;padding:2.4vh 0 1.6vh}
+/* разделы: вверху их список, ниже полки с крупными карточками; едет выбранная полка и выбранная карточка */
+#t{display:flex;flex-wrap:wrap;justify-content:center;gap:1vh .7vw;padding:0 2vw 1.6vh;flex:none}
+#t button{border:0;border-radius:2vh;background:#1d2152;color:#c3c8f5;font:700 3vh/1 Rubik,"Segoe UI",Arial,sans-serif;padding:1.3vh 1.3vw;cursor:pointer}#t button.on{background:#ffd23e;color:#141236}
+#c{flex:1 1 0;min-height:0;overflow:hidden auto;scroll-behavior:smooth;touch-action:pan-y;position:relative}
+#c,.w{scrollbar-width:none}#c::-webkit-scrollbar,.w::-webkit-scrollbar{display:none}
+.r h2{font-size:3.6vh;font-weight:800;line-height:1.1;padding:.6vh 3vw 0;color:#8f96d8}.r.on h2{color:#fff}
+.w{display:flex;gap:1.4vw;padding:1.5vh 3vw 2.2vh;overflow:auto hidden;scroll-behavior:smooth;touch-action:pan-x pan-y;position:relative}
+.k{flex:0 0 17.7vw;background:#1d2152;border:.7vh solid #1d2152;border-radius:2.4vh;overflow:hidden;color:#fff;font:inherit;padding:0;text-align:left;cursor:pointer;opacity:.7;display:flex;flex-direction:column;justify-content:flex-start}
+.r.on .k{opacity:.9}.r .k.on{border-color:#ffd23e;background:#2b3074;opacity:1;transform:scale(1.045)}.k:focus{outline:none}
+.k img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#141742}
+.k div{padding:1vh .9vw 1.2vh}.k b{display:block;font-size:3.1vh;font-weight:800;line-height:1.12;min-height:2.24em}.k i{display:block;font-style:normal;font-size:2.3vh;color:#ffd23e}.k i:empty{display:none}
+#h{flex:none;color:#c3c8f5;text-align:center;font-size:2.6vh;padding-top:1vh}#h b{color:#fff}
 #h{display:flex;align-items:center;justify-content:center;gap:1.4vw}#h svg,#s svg,#exx svg{flex:none;display:block}
 /* заставка перед игрой: как вернуться */
 #s{position:absolute;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3.5vh;background:#0e1030;text-align:center}
 #s b{font-size:6.4vh;font-weight:900;line-height:1.15}#s span{font-size:4.2vh;color:#c3c8f5}#s span em{font-style:normal;color:#ffd23e;font-weight:800}
 .lb{animation:lb 1s ease-in-out infinite alternate}@keyframes lb{to{fill:#fff3b8}}
 #f{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0e1030;display:none}
-@media (max-aspect-ratio:1/1){#c{flex-direction:column;align-items:center}.k{flex:none;width:min(84vw,48vh)}#m.g{overflow:auto;justify-content:flex-start}}
+@media (max-aspect-ratio:1/1){.k{flex-basis:42vw}.k b{font-size:2.2vh}#t button{font-size:2vh;padding:1vh 2.4vw}}
 </style><meta name="robots" content="noindex,nofollow,noarchive"><style>:root,*{forced-color-adjust:none}html{overflow:hidden;touch-action:none}body{transform-origin:0 0;width:100%}</style><script>
 /* только копия для сайта: страница /x/ (меню) и сами игры. Игра внутри меню живёт в iframe: полный экран и режим геймпада держит меню */
 (()=>{
@@ -64,30 +65,45 @@ function tick(t){if(document.body){fit();hint();curs();let both=false;
  exit(both,performance.now())}
  requestAnimationFrame(tick)}
 requestAnimationFrame(tick)})()</script></head><body>
-<div id="m" tabindex="-1" style="outline:none"><h1>Во что играем?</h1><div id="c"></div><div id="h"></div></div><div id="s"></div>
+<div id="m" tabindex="-1" style="outline:none"><div id="t"></div><div id="c"></div><div id="h"></div></div><div id="s"></div>
 <script>
 const G=[{"id": "koster", "t": "Ночь у костра", "v": "d9e40064"}, {"id": "tolkashki", "t": "Толкашки на льду", "v": "8631029f"}, {"id": "pryatki", "t": "Прятки в толпе", "v": "d13b5bf4"}, {"id": "hozyain", "t": "Пока хозяина нет", "v": "faa3b76b"}, {"id": "kucha", "t": "Куча-мала", "v": "8ec8d54b"}, {"id": "staya", "t": "Стая", "v": "625ef824"}, {"id": "verevka", "t": "Одна верёвка", "v": "9a96fc6d"}, {"id": "bitva", "t": "Битва умов", "v": "6149dcac"}, {"id": "babah", "t": "Бабах! (бомбер)", "v": "b9dfd401"}, {"id": "ryba", "t": "Большая рыба", "v": "e8009b22"}, {"id": "dom", "t": "Дом с секретами", "v": "dea6ea88"}, {"id": "sekund", "t": "Пять секунд", "v": "523b1f16"}, {"id": "vyhod", "t": "Выход есть", "v": "3c225568"}, {"id": "ptitsy", "t": "Птичий турнир", "v": "a7d5a28a"}, {"id": "bulk", "t": "Бульк! (пузыри)", "v": "4b56895f"}, {"id": "tankodrom", "t": "Танкодром", "v": "83282d3c"}, {"id": "delo", "t": "Дело №… (детектив)", "v": "edabf267"}, {"id": "zoloto", "t": "Золото­искатели", "v": "91df9030"}, {"id": "ostrov", "t": "Остров сокровищ", "v": "a937af92"}, {"id": "bu", "t": "Бу! (лабиринт)", "v": "b2ff2a91"}, {"id": "desant", "t": "Косми­ческий десант", "v": "71720ef0"}, {"id": "dvor", "t": "Двор на двор", "v": "5af7e654"}, {"id": "kroty", "t": "Кротобах!", "v": "7ee1e8c4"}, {"id": "ukradi", "t": "Укради и беги!", "v": "08cb730e"}, {"id": "zveri", "t": "Звериный отряд", "v": "360308bd"}, {"id": "relsy", "t": "Рельсы (паровоз)", "v": "29ea5b53"}, {"id": "svalka", "t": "Улётная свалка", "v": "370813ec"}, {"id": "sysh", "t": "Сыщики", "v": "6422ad23"}, {"id": "uzhin", "t": "Ужин сбежал!", "v": "0779b090"}];
-const $=i=>document.getElementById(i),C=$('c');let sel=0,fr=null,lastM=0,prev={},np=-1;
-const ls=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-try{const s=G.findIndex(g=>g.id===ls('x.last'));if(s>0)sel=s}catch(e){}
+/* РАЗДЕЛЫ. Игра попадает в раздел по полю "s" своей записи в G, а если его нет, по этому списку. Нет нигде = «Новые», список не ломается */
+const RZ=[['rec','Недавние'],['new','Новые'],['run','Побегать'],['coop','Вместе'],['arc','Аркады'],['mind','Подумать'],['tab','Настолки']];
+const SEC={run:'tolkashki pryatki hozyain kucha staya ryba sekund ukradi svalka',coop:'koster verevka relsy uzhin',arc:'babah tankodrom bulk ptitsy zoloto bu desant dvor zveri kroty patrul',mind:'bitva dom vyhod delo sysh',tab:'ostrov monopoliya koridor hodilka'};
+const secOf=g=>RZ.some(r=>r[0]===g.s&&g.s!=='rec')?g.s:Object.keys(SEC).find(k=>SEC[k].split(' ').includes(g.id))||'new';
+const $=i=>document.getElementById(i),C=$('c');let sel=0,fr=null,lastM=0,prev={},np=-1,R=[],cr=0,pos={};/* 'g q': сетка больше не нужна */
+const ls=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 try{navigator.storage.persist().catch(()=>{})}catch(e){}/* просим браузер не стирать рекорды и силы */
-G.forEach((g,i)=>{const b=document.createElement('button');b.className='k';b.innerHTML=`<img alt="" src="${g.id}.jpg?v=${g.v}"><div><b></b><i></i></div>`;b.querySelector('b').textContent=g.t;b.onclick=()=>{sel=i;show();play(false)};C.append(b)});
-/* ряды: ◀ ▶ по порядку, ▲ ▼ на ряд */
-const COLS=G.length<5?G.length:G.length<9?4:G.length<11?5:G.length<13?6:G.length<22?7:8;if(G.length>4){$('m').className=G.length>24?'g q':'g';$('m').style.setProperty('--n',COLS)}
-function show(){[...C.children].forEach((b,i)=>{b.classList.toggle('on',i===sel);const s=G[i].id==='koster'&&ls('koster.sv');b.querySelector('i').textContent=s&&s.rec?'Рекорд: '+s.rec:''})}
+/* полки заново: после каждой игры меняются «Недавние» */
+function build(){const h=ls('x.hist'),rec=(Array.isArray(h)?h:[]).map(id=>G.findIndex(g=>g.id===id)).filter(i=>i>=0).slice(0,6);
+ R=RZ.map(([k,n])=>({k,n,a:k==='rec'?rec:G.map((g,i)=>i).filter(i=>secOf(G[i])===k)})).filter(r=>r.a.length);C.textContent='';$('t').textContent='';
+ R.forEach((r,ri)=>{r.el=document.createElement('div');r.el.className='r';const t=document.createElement('h2');t.textContent=r.n;r.w=document.createElement('div');r.w.className='w';r.el.append(t,r.w);C.append(r.el);
+  r.c=r.a.map((i,j)=>{const g=G[i],b=document.createElement('button'),s=g.id==='koster'&&ls('koster.sv');b.className='k';b.tabIndex=-1;b.innerHTML=`<img alt="" loading="lazy" src="${g.id}.jpg?v=${g.v}"><div><b></b><i></i></div>`;b.querySelector('b').textContent=g.t;b.querySelector('i').textContent=s&&s.rec?'Рекорд: '+s.rec:'';b.onclick=()=>{go(ri,j);play(false)};r.w.append(b);return b});
+  r.tab=document.createElement('button');r.tab.tabIndex=-1;r.tab.textContent=r.n;r.tab.onclick=()=>go(ri,pos[r.k]||0);$('t').append(r.tab)})}
+function go(r,j){cr=r;pos[R[r].k]=j;sel=R[r].a[j];show()}
+/* sel мог поменяться снаружи: находим его раздел */
+function show(){let r=R[cr];if(!r||r.a[pos[r.k]||0]!==sel){cr=R.findIndex(q=>q.k!=='rec'&&q.a.includes(sel));r=R[cr];pos[r.k]=r.a.indexOf(sel)}const j=pos[r.k]||0;
+ R.forEach((q,i)=>{q.el.classList.toggle('on',i===cr);q.tab.classList.toggle('on',i===cr);q.c.forEach((b,n)=>b.classList.toggle('on',i===cr&&n===j))});
+ C.scrollTop=r.el.offsetTop;const b=r.c[j];r.w.scrollLeft=b.offsetLeft-(r.w.clientWidth-b.offsetWidth)/2;sv('x.pos',[r.k,G[sel].id])}
+/* где были в прошлый раз */
+function restore(){const p=ls('x.pos'),id=Array.isArray(p)?p[1]:ls('x.last'),i=G.findIndex(g=>g.id===id);sel=i<0?R[0].a[0]:i;const r=R.findIndex(q=>Array.isArray(p)&&q.k===p[0]);if(r>=0&&R[r].a.includes(sel)){cr=r;pos[R[r].k]=R[r].a.indexOf(sel)}else cr=-1;show()}
 /* рисунок геймпада: горят две верхние кнопки */
 window.__pad=h=>`<svg style="height:${h}vh" viewBox="0 0 240 176"><path fill="#8b92cf" d="M52 40q3-20 26-21l12 1v22H52zM188 40q-3-20-26-21l-12 1v22h38z" opacity=".45"/><rect class="lb" x="34" y="30" width="66" height="25" rx="11" fill="#ffd23e"/><rect class="lb" x="140" y="30" width="66" height="25" rx="11" fill="#ffd23e"/><path fill="#e9ebff" d="M62 50h116c26 0 38 20 46 52 8 34 8 64-12 66-16 2-26-22-40-34-6-5-12-6-20-6H88c-8 0-14 1-20 6-14 12-24 36-40 34-20-2-20-32-12-66 8-32 20-52 46-52z"/><circle cx="68" cy="80" r="14" fill="#3a3f78"/><circle cx="146" cy="108" r="14" fill="#3a3f78"/><path fill="#3a3f78" d="M88 96h12v8h8v12h-8v8H88v-8h-8v-12h8z"/><circle cx="174" cy="66" r="7" fill="#f2b632"/><circle cx="174" cy="94" r="7" fill="#3fae49"/><circle cx="160" cy="80" r="7" fill="#3f7fe0"/><circle cx="188" cy="80" r="7" fill="#e0483f"/><text x="67" y="49" text-anchor="middle" font-size="18" font-weight="900" fill="#141236">LB</text><text x="173" y="49" text-anchor="middle" font-size="18" font-weight="900" fill="#141236">RB</text></svg>`;
-function help(n){$('h').innerHTML=n?`<span>Геймпадов: <b>${n}</b> · <b>◀ ▶</b> выбрать · <b>A</b> играть</span>${__pad(8.5)}<span>Из игры обратно сюда:<br>держи вместе <b>две верхние кнопки LB и RB</b></span>`:'<span>Нажми любую кнопку на геймпаде<br>На компьютере: стрелки и Enter, обратно сюда кнопка «Назад»</span>'}
-function play(pad){if(fr)return;const g=G[sel];try{localStorage.setItem('x.last',JSON.stringify(g.id))}catch(e){}fr=document.createElement('iframe');fr.id='f';fr.allow='gamepad;fullscreen;autoplay;camera';fr.style.display='block';fr.onload=()=>{try{fr.contentWindow.focus()}catch(e){}};fr.src=g.id+'/?v='+g.v+(pad?'&g=1':'');document.body.append(fr);$('m').style.visibility='hidden';fr.focus();if(pad||np>0)splash()}
+function help(n){$('h').innerHTML=n?`<span>Геймпадов: <b>${n}</b> · <b>▲ ▼</b> раздел · <b>◀ ▶</b> игра · <b>A</b> играть</span>${__pad(7.5)}<span>Из игры обратно сюда:<br>держи вместе <b>две верхние кнопки LB и RB</b></span>`:'<span>Нажми любую кнопку на геймпаде<br>На компьютере: стрелки и Enter, обратно сюда кнопка «Назад»</span>'}
+function play(pad){if(fr)return;const g=G[sel];sv('x.last',g.id);{const h=ls('x.hist');sv('x.hist',[g.id,...(Array.isArray(h)?h:[]).filter(i=>i!==g.id)].slice(0,12))}fr=document.createElement('iframe');fr.id='f';fr.allow='gamepad;fullscreen;autoplay;camera';fr.style.display='block';fr.onload=()=>{try{fr.contentWindow.focus()}catch(e){}};fr.src=g.id+'/?v='+g.v+(pad?'&g=1':'');document.body.append(fr);$('m').style.visibility='hidden';fr.focus();if(pad||np>0)splash()}
 let sT=0;function splash(){const s=$('s');s.innerHTML=__pad(38)+'<b>Как вернуться к списку игр</b><span>Держи вместе две <em>верхние</em> кнопки <em>LB</em> и <em>RB</em>, пока не выйдешь.<br>Курсор и меню Xbox не нужны.</span>';s.style.display='flex';clearTimeout(sT);sT=setTimeout(()=>s.style.display='none',3200)}
 window.__playing=()=>!!fr;
-window.__home=()=>{if(!fr)return;clearTimeout(sT);$('s').style.display='none';$('m').style.visibility='';/* фокус забираем до удаления игры, чтобы Edge не терял геймпад */$('m').focus();window.focus();fr.remove();fr=null;show()};
-const move=d=>{const t=performance.now();if(t-lastM<170)return;lastM=t;sel=(sel+d+G.length)%G.length;show()};
-const row=d=>{const R=Math.ceil(G.length/COLS);if(R<2)return;const t=performance.now();if(t-lastM<170)return;lastM=t;const r=(Math.floor(sel/COLS)+d+R)%R;sel=Math.min(G.length-1,r*COLS+sel%COLS);show()};
+window.__home=()=>{if(!fr)return;clearTimeout(sT);$('s').style.display='none';$('m').style.visibility='';/* фокус забираем до удаления игры, чтобы Edge не терял геймпад */$('m').focus();window.focus();fr.remove();fr=null;build();restore()};
+const ok=()=>{const t=performance.now();if(t-lastM<110)return false;lastM=t;return true};
+const move=d=>{if(!ok())return;const r=R[cr],n=r.a.length;go(cr,((pos[r.k]||0)+d+n)%n)};
+const row=d=>{if(!ok())return;const n=(cr+d+R.length)%R.length;go(n,Math.min(pos[R[n].k]||0,R[n].a.length-1))};
 addEventListener('keydown',e=>{if(fr||e.ctrlKey||e.altKey||e.metaKey)return;const l=e.code==='ArrowLeft',r=e.code==='ArrowRight';if(e.code==='ArrowUp'||e.code==='ArrowDown'){e.preventDefault();row(e.code==='ArrowUp'?-1:1)}else if(l||r){e.preventDefault();move(l?-1:1)}else if((e.code==='Enter'||e.code==='Space')&&!e.repeat){e.preventDefault();play(np>0)}});
 function loop(){const D=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(q=>q&&q.connected);if(D.length!==np){np=D.length;help(np)}
- for(const q of D){const b=i=>!!(q.buttons[i]&&q.buttons[i].pressed),x=q.axes[0]||0,y=q.axes[1]||0,o=prev[q.index]||{a:1},c={a:b(0)||b(9),l:x<-.55||b(14),r:x>.55||b(15),u:y<-.6||b(12),d:y>.6||b(13)};prev[q.index]=c;if(fr)continue;if(c.l&&!o.l)move(-1);if(c.r&&!o.r)move(1);if(c.u&&!o.u)row(-1);if(c.d&&!o.d)row(1);if(c.a&&!o.a){play(true);break}}
+ for(const q of D){const b=i=>!!(q.buttons[i]&&q.buttons[i].pressed),x=q.axes[0]||0,y=q.axes[1]||0,o=prev[q.index]||{a:1},c={a:b(0)||b(9),l:x<-.55||b(14),r:x>.55||b(15),u:y<-.6||b(12),d:y>.6||b(13)};prev[q.index]=c;c.t=o.t||0;if(fr)continue;
+  /* держишь направление: едет само */const T=performance.now();for(const[k,f,v]of[['l',move,-1],['r',move,1],['u',row,-1],['d',row,1]])if(c[k]){if(!o[k]){c.t=T+420;f(v)}else if(T>c.t){c.t=T+(f===row?300:170);f(v)}}
+  if(c.a&&!o.a){play(true);break}}
  requestAnimationFrame(loop)}
-show();loop();
+build();restore();loop();
 {const i=G.findIndex(g=>g.id===location.hash.slice(1));if(i>=0){history.replaceState(null,'',location.pathname);sel=i;show();play(false)}}
 </script></body></html>
