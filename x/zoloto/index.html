@@ -37,10 +37,12 @@ addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
   /* стик возвращается каждый раз в другое место: мёртвая зона шире */
   let dz=.12;for(const z of s.z)dz=Math.max(dz,Math.hypot(z[0]-s.ox,z[1]-s.oy)+.06);dz=Math.min(dz,.4);
   const f=(v,o)=>{const d=v-o;return Math.max(-1,Math.min(1,d>0?d/(1-o):d/(1+o)))},a=f(x,s.ox),b=f(y,s.oy);return Math.hypot(a,b)<dz?[0,0]:[a,b]};
- return{fix(q,t){const p=i=>!!(q.buttons[i]&&q.buttons[i].pressed),a=q.axes,k=q.index+'|'+q.id,l=stick(k+'L',a[0]||0,a[1]||0,t,p(12)||p(13)||p(14)||p(15)),r=a.length>3?stick(k+'R',a[2]||0,a[3]||0,t,false):[];
-  return{index:q.index,id:q.id,connected:q.connected,mapping:q.mapping,timestamp:q.timestamp,buttons:q.buttons,vibrationActuator:q.vibrationActuator,axes:[...l,...r,...Array.from(a).slice(l.length+r.length)]}},
-  n:()=>new Set(Object.keys(M).filter(k=>Math.hypot(M[k].ox,M[k].oy)>.12&&performance.now()-M[k].seen<3000).map(k=>k.slice(0,-1))).size}};/*DRIFT*/
-{const D=IN&&window.parent.__dr||(window.__dr=mkDr()),raw=navigator.getGamepads;if(raw)try{navigator.getGamepads=()=>Array.from(raw.call(navigator)||[],q=>q&&q.connected?D.fix(q,performance.now()):q)}catch(e){}}
+ const R={tap:-1e9,fix(q,t){const p=i=>!!(q.buttons[i]&&q.buttons[i].pressed),a=q.axes,k=q.index+'|'+q.id,l=stick(k+'L',a[0]||0,a[1]||0,t,p(12)||p(13)||p(14)||p(15)),r=a.length>3?stick(k+'R',a[2]||0,a[3]||0,t,false):[];
+  /* щелчок левого стика (в играх это язык или звук) в азарте нажимают случайно: пропускаем, только если стик в центре и его держат нажатым 0,7 с */
+  let bt=q.buttons;const s=M[k+'L'];if(p(10)){if(!s.lt){s.lt=t;s.lc=1}if(Math.hypot(l[0],l[1])>.3)s.lc=0;if(!s.lc||t-s.lt<700){bt=Array.from(bt);bt[10]={pressed:false,touched:false,value:0}}}else{if(s.lt&&s.lc&&t-s.lt<700)R.tap=t;s.lt=0}
+  return{index:q.index,id:q.id,connected:q.connected,mapping:q.mapping,timestamp:q.timestamp,buttons:bt,vibrationActuator:q.vibrationActuator,axes:[...l,...r,...Array.from(a).slice(l.length+r.length)]}},
+  n:()=>new Set(Object.keys(M).filter(k=>Math.hypot(M[k].ox,M[k].oy)>.12&&performance.now()-M[k].seen<3000).map(k=>k.slice(0,-1))).size};return R};/*DRIFT*/
+{const D=IN&&window.parent.__dr||(window.__dr=mkDr()),raw=navigator.getGamepads;if(raw)try{navigator.getGamepads=()=>Array.from(raw.call(navigator)||[],q=>q&&q.connected?D.fix(q,(IN?window.parent:window).performance.now()):q)}catch(e){}}
 let ptr=-1e9,dn=-1e9;const mv=d=>{ptr=performance.now();if(d===1)dn=ptr;if(IN)window.parent.__ptr(d)};if(!IN)window.__ptr=mv;
 for(const k of['pointermove','pointerdown','mousemove'])addEventListener(k,e=>{if(e.isTrusted&&(k==='pointerdown'||e.movementX||e.movementY))mv(k==='pointerdown'?1:0)},true);
 if(IN)return;
@@ -60,7 +62,8 @@ const PAD=()=>window.__pad?window.__pad(11):'';let mT=0,sh='',bk=null;
 function exit(n,t){const on=n&&(!MENU||window.__playing());let v='';if(!on)h0=0;else if(h0>=0){h0=h0||t;const k=(t-h0)/1000;if(k>=.12)v='К списку игр: держи '+'●'.repeat(Math.min(5,Math.ceil(k*5)))+'○'.repeat(Math.max(0,5-Math.ceil(k*5)));if(k>=1){h0=-1;v='';mT=0;MENU?window.__home():location.href='../'}}
  /* нажали ☰ в игре: напоминаем, как выйти */
  if(!v&&MENU&&window.__playing()&&t<mT)v='К списку игр: держи вместе LB и RB';
- if(v===sh)return;sh=v;ex=ex||bar('exx','bottom:3vh;background:#141236;color:#fff;border:.4vh solid #ffd23e;font-size:3.8vh');ex.innerHTML=v&&'<div style="display:flex;align-items:center;gap:1.6vw;white-space:nowrap">'+PAD()+'<span>'+v+'</span></div>';ex.style.display=v?'block':'none'}
+ if(!v&&MENU&&window.__playing()&&t-window.__dr.tap<2200)v='Левый стик: держи нажатым секунду';
+ if(v===sh)return;sh=v;ex=ex||bar('exx','bottom:3vh;background:#141236;color:#fff;border:.4vh solid #ffd23e;font-size:3.8vh');ex.innerHTML=v&&'<div style="display:flex;align-items:center;gap:1.6vw;white-space:nowrap">'+(/LB|держи ●/.test(v)?PAD():'')+'<span>'+v+'</span></div>';ex.style.display=v?'block':'none'}
 /* ездит курсор: выход одним щелчком, полный экран остаётся */
 function curs(){const on=MENU&&XB&&window.__playing()&&performance.now()-ptr<6000;if(!bk){if(!on)return;bk=document.createElement('button');bk.id='bkx';bk.textContent='◀ К списку игр';bk.style.cssText='position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);padding:2.4vh 4vw;border:0;border-radius:2.4vh;background:#ffd23e;color:#141236;font:800 4.6vh/1.2 Rubik,"Segoe UI",Arial,sans-serif;z-index:98;cursor:pointer';bk.onclick=()=>{ptr=-1e9;window.__home()};document.body.append(bk)}bk.style.display=on?'block':'none'}
 function tick(t){if(document.body){fit();hint();curs();let both=false;
