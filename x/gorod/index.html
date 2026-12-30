@@ -370,7 +370,7 @@ const LENS=[[30,'Быстрая'],[60,'Обычная'],[100,'Длинная']];
 const LENQ=[[20,'Быстрая'],[40,'Обычная'],[70,'Длинная']],LN=()=>SV.sq?LENS:LENQ;
 const ERA=['Посёлок','Город','Мегаполис'];
 /* подсказки по ходу игры: по одной на раунд */
-const TIPQ=['Твоя сторона всегда внизу. Держи A, тряси кубики и отпусти!','Встал на свободный участок? Покупай!','X: строить. Можно и в чужой ход!','Y: пакость. Успей проколоть шину, пока соперник не бросил','Собери всю улицу: плата больше и можно строить небоскрёб','B: торг. Предложи деньги или обмен','◀ ▶ один кубик или два: объезжай дорогие дома'],TIPS=['Держи A, тряси кубики и отпусти!','Встал на свободный участок? Покупай!','X: строить. Чем выше дом, тем больше платят гости','Собери весь квартал: плата больше и можно строить небоскрёб','Y: пакости. Прокол, обмен местами, инспектор','B: торг. Предложи деньги или обмен участками','◀ ▶ один кубик или два: объезжай дорогие дома','Не купил? Участок уходит на аукцион, жмут все'];
+const TIPQ=['Чей ход, тот внизу. Держи A, тряси кубики и отпусти!','Встал на свободный участок? Покупай!','X: строить. Можно и в чужой ход!','Y: пакость. Успей проколоть шину, пока соперник не бросил','Собери всю улицу: плата больше и можно строить небоскрёб','B: торг. Предложи деньги или обмен','◀ ▶ один кубик или два: объезжай дорогие дома'],TIPS=['Держи A, тряси кубики и отпусти!','Встал на свободный участок? Покупай!','X: строить. Чем выше дом, тем больше платят гости','Собери весь квартал: плата больше и можно строить небоскрёб','Y: пакости. Прокол, обмен местами, инспектор','B: торг. Предложи деньги или обмен участками','◀ ▶ один кубик или два: объезжай дорогие дома','Не купил? Участок уходит на аукцион, жмут все'];
 /* ---------- состояние ---------- */
 const store={g(k,d){try{const v=localStorage.getItem('gorod.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem('gorod.'+k,JSON.stringify(v))}catch(e){}}};
 const S={snd:store.g('snd',true)};
@@ -421,7 +421,7 @@ function reset(p){Object.assign(p,{m:'base',thr:false,nd:2,sel:0,sh:0,dice:null,
 function startMatch(){P.forEach(p=>{if(p.on)p.ready=false});
  while(act().length<2||SV.gm===1&&act().length<4||P.filter(p=>p.dev).length===1&&act().length<2)botIn();
  setCity(SV.city);seq=!SV.sq;off=offT=0;len=LN()[SV.len][0];gm=SV.gm;teams=gm===1?[[0,0,1,1],[0,1,0,1],[0,1,1,0]][SV.pair]:null;round=0;era=0;fnt=50;fair=null;ship=-1;
- L=PRC.map(v=>({o:-1,v:0,p:v,inv:0,b:false,pt:-9}));P.forEach(p=>{fresh(p);reset(p)});act().forEach(p=>newCard(p));mode='play';phase='card';phT=0;paintBg();sfx('up')}
+ L=PRC.map(v=>({o:-1,v:0,p:v,inv:0,b:false,pt:-9}));asks=[];P.forEach(p=>{fresh(p);reset(p)});act().forEach(p=>newCard(p));mode='play';phase='card';phT=0;paintBg();sfx('up')}
 function botIn(){const p=P.find(p=>!p.on);if(p){p.on=p.bot=p.ready=true}}
 function saveG(){store.s('game',{city,len,gm,seq,cur,teams,round,fnt,fair,ship,L:L.map(q=>[q.o,q.v,q.p,q.inv]),P:P.map(p=>{const o={};KEEP.forEach(k=>o[k]=p[k]);return o}),tot:act().map(p=>[p.i,worth(p)])})}
 function loadG(){const s=store.g('game',null);if(!s)return false;try{const devs=P.map(p=>p.dev);setCity(s.city);len=s.len;gm=s.gm;seq=s.seq!==false;off=offT=0;teams=s.teams;round=s.round-1;fnt=s.fnt;fair=s.fair;ship=s.ship;L=s.L.map(q=>({o:q[0],v:q[1],p:q[2],inv:q[3],b:false,pt:-9}));
@@ -436,10 +436,9 @@ function beginRound(){round++;const e=eraOf(round);phase='main';phT=0;mainT=0;mi
  if(nightN()){say('Ночь!','Вся плата вдвойне',2.2,'#ffe27a');sfx('wind')}
  if(round===len-Math.min(6,Math.round(len/8))+1){say('Последний рывок!','До конца игры вся плата вдвойне',3,'#ffb14a');sfx('spark')}
  if(seq){cur=act()[0].i;beginTurn()}saveG()}
-/* ход одного: его клетка внизу справа, впереди вся нижняя дорога */
-function beginTurn(){phase='main';phT=0;mainT=0;lateT=0;left=-1;miniR=false;wasMini=false;buys=[];Q=[];news=null;au=null;const p=P[cur];for(const q of P){q.thr=false;q.dice=null;q.tc=-1;q.sh=0;q.dbl=false;q.bl_=-1;if(q.m==='done'||q.m==='pick'||q.m==='fly'||q.m==='buy')q.m='base'}if(p.m==='wait'||p.m==='trade')cancelTr(p);p.m='base';p.bp=0;p.nd=2;p.bt=rnd(1.1,1.8);if(p.fl){p.m='fly';p.sel=p.fl===2?6:defFly(p)}seat(p.pos,13);sfx('turn');buzz(p,.4,140)}
-/* прокрутить кольцо кратчайшим путём: клетка c встаёт на место s */
-function seat(c,s){let d=((s-c-off)%24+24)%24;if(d>12)d-=24;offT=Math.round(off+d)}
+/* карта стоит на месте всегда; чей ход, видно в середине: его показатели внизу */
+function beginTurn(){asks=[];phase='main';phT=0;mainT=0;lateT=0;left=-1;miniR=false;wasMini=false;buys=[];Q=[];news=null;au=null;const p=P[cur];for(const q of P){q.thr=false;q.dice=null;q.tc=-1;q.sh=0;q.dbl=false;q.bl_=-1;if(q.m==='done'||q.m==='pick'||q.m==='fly'||q.m==='buy')q.m='base'}if(p.m==='wait'||p.m==='trade')cancelTr(p);p.m='base';p.bp=0;p.nd=2;p.bt=rnd(1.1,1.8);if(p.fl){p.m='fly';p.sel=p.fl===2?6:defFly(p)}passed=again=false;sfx('turn');buzz(p,.4,140)}
+let passed=false,again=false;
 const lastT=()=>!seq||act()[act().length-1].i===cur;
 const defFly=p=>{const a=[...Array(24).keys()].filter(c=>RING[c].t==='lot'&&L[RING[c].l].o<0&&L[RING[c].l].p<=p.cash);return a.length?a[a.length-1]:0};
 /* бросок */
@@ -470,14 +469,38 @@ function fullSay(l){if(full_(l)){const q=inQ(LQ[l]);q.forEach(k=>{const[x,y]=lot
 /* ход */
 function startMove(){phase='move';phT=0;moveN=0;P.forEach(p=>{if(p.offer){const z=P[p.offer.f];p.offer=null;cancelTr(z)}if(p.on&&mv().includes(p)){p.mt=0;p.arr=false;p.left=p.air?1:p.go;p.from=p.pos}})}
 function passStart(p){const v=ST()+(place(p)===act().length&&act().length>2?40+era*40:0);give(p,v);coins(cellXY(0),p.i,v);sfx('coin')}
-function stepMove(dt){const sp=p=>p.air?1.1:clamp(1.9/p.go,.15,.26);let all=true;for(const p of act()){if(p.arr)continue;all=false;p.mt+=dt/sp(p);if(p.mt>=1){p.mt-=1;p.pos=p.air?p.tc:(p.pos+1)%24;p.left--;if(!p.air&&p.pos===0)passStart(p);else sfx('step');if(p.left<=0){p.arr=true;p.air=0;p.mt=0;p.go=0;sfx('land');const[x,y]=carXY(p);burst(x,y,8,'#ffffffb0',110,10)}}}if(all&&phT>.5){if(seq){const s=((P[cur].pos+Math.round(offT))%24+24)%24;if(s<14||s>18)seat(P[cur].pos,16)}stage=0;resolve()}}
+function stepMove(dt){const sp=p=>p.air?1.1:clamp(1.9/p.go,.15,.26);let all=true;for(const p of act()){if(p.arr)continue;all=false;p.mt+=dt/sp(p);if(p.mt>=1){p.mt-=1;p.pos=p.air?p.tc:(p.pos+1)%24;p.left--;if(!p.air&&p.pos===0)passStart(p);else sfx('step');if(p.left<=0){p.arr=true;p.air=0;p.mt=0;p.go=0;sfx('land');const[x,y]=carXY(p);burst(x,y,8,'#ffffffb0',110,10)}}}if(all&&phT>.5){if(seq){return land()}stage=0;resolve()}}
+/* ---------- карточка «что случилось»: игра стоит, пока сам не нажмёшь ---------- */
+let asks=[];
+const humans=()=>act().some(p=>p.dev&&!p.bot);
+const ask=o=>asks.push({t:0,...o});
+/* чью карточку можно закрыть: свою; карточку компьютера любой, или она закроется сама */
+const askOk=(a,p)=>a.t>.45&&(!a.p.dev||a.p.bot||a.p===p);
+function closeAsk(){const a=asks.shift();sfx('ok');if(a&&a.f)a.f()}
+const flo=v=>v?v===1?'1 этаж':v<5?v+' этажа':'5 этажей':'ещё без дома';
+function why2(l){const r=[];if(lastR())r.push('последний рывок');if(nightN())r.push('ночь');if(fair&&fair.q===LQ[l])r.push('ярмарка');if(ship===LQ[l])r.push('корабль');if(P[L[l].o].ad>0)r.push('реклама');return r.join(', ')}
+const due=(p,l)=>p.help?r5(rent(l)/2):rent(l);
+/* что случилось на клетке. null = ничего объяснять не надо, сразу карточка покупки */
+function landing(p){const c=RING[p.pos],okt=!!CITY[city].pot,lab=(CITY[city].c||{})[c.t],y=!p.bot,a={p,ic:null,lot:-1,col:COL[p.i].c,big:'',bc:'#ffe27a',L:[],btn:'Дальше'};
+ if(c.t==='lot'){const l=c.l,o=L[l].o,I=info(l);a.lot=l;a.title=I.n;if(o<0){if(p.cash>=price(l))return null;a.L=['Свободный участок, '+I.q,'Цена '+price(l)+', а денег '+p.cash];a.big='Не хватает';a.bc='#ff9d94';a.btn='На аукцион';return a}
+  if(o===p.i){a.L=[y?'Это твой участок, '+flo(L[l].v):'Свой участок, '+flo(L[l].v)];a.big='Платить не надо';a.bc='#b6ffb0';a.L2='Гости платят '+rent(l);a.own=1;return a}
+  if(same(o,p.i)){a.L=['Участок напарника, '+flo(L[l].v)];a.big='Платить не надо';a.bc='#b6ffb0';return a}
+  a.L=['Участок '+NAMG[o].toLowerCase()+', '+flo(L[l].v)];a.col=COL[o].c;const free=dark?'Света нет, никто не платит':P[o].strike>0?'Там забастовка':p.shield?'Спасает щит':'';if(free){a.big='Платить не надо';a.bc='#b6ffb0';a.L2=free;return a}
+  const v=due(p,l),w=why2(l);a.big='Плата '+v;a.bc='#ff9d94';a.btn='Отдать '+v+' '+NAMR[o].toLowerCase();if(v>p.cash){a.L2='Денег '+p.cash+', придётся продавать';a.warn=1}else if(p.help)a.L2='Скидка вдвое после банкротства';else if(w)a.L2='Дороже обычного: '+w;else if(full_(l))a.L2=CITY[city].st?'Вся улица у одного, поэтому дороже':'Весь квартал у одного, поэтому дороже';return a}
+ if(c.t==='tax'){const v=r5(Math.max(0,p.cash)*.1);a.ic=okt?'shield':'mail';a.title=lab||'Налоги';a.L=[okt?'Проверка: десятая часть денег':'Отдаёшь десятую часть денег'];a.big='Штраф '+v;a.bc='#ff9d94';if(okt)a.L2='В следующий ход один кубик';a.btn='Отдать '+v;return a}
+ if(c.t==='fnt'){a.ic=okt?'ball':'star';a.title=lab||'Фонтан';a.L=[okt?'Отдых бесплатно, и вся касса твоя!':'Все монеты из фонтана твои!'];a.big='+'+fnt;a.bc='#b6ffb0';a.btn='Забрать '+fnt;return a}
+ if(c.t==='start'){a.ic='house';a.title='Старт';a.L=['Остановился точно на старте, награда'];a.big='+50';a.bc='#b6ffb0';a.btn='Забрать 50';return a}
+ if(c.t==='sur'){a.ic='q';a.title='Случай';a.L=['Сейчас что-то случится...'];a.big='Что там?';a.btn='Открыть';return a}
+ if(c.t==='air'){a.ic=okt?'car':'plane';a.title=lab||'Аэропорт';a.L=['В следующий ход сам выберешь,'];a.L2='на какую клетку ехать';a.big='Куда хочешь!';a.bc='#a8e8ff';return a}
+ a.ic='pad';a.title='Игра';a.L=['Мини-игра для всех, приз из банка'];a.big='Играют все!';a.bc='#a8e8ff';a.btn='Играем!';return a}
+function land(){const p=P[cur],a=landing(p);phase='land';phT=0;stage=0;if(CITY[city].k==='okt'&&act().some(q=>q!==p&&q.pos===p.pos)&&a)a.meet=1;if(!a)return resolve();a.f=resolve;ask(a)}
 const task=(t,f,p)=>Q.push({t,f,p});
 /* после хода: по очереди всё, что случилось на клетках */
-function resolve(){phase='pay';phT=0;Q=[];qt=seq?.7:.25;const A=mv();
+function resolve(){phase='pay';phT=0;Q=[];qt=seq?.1:.25;const A=mv();
  if(CITY[city].k==='okt'){const by={};act().forEach(p=>(by[p.pos]=by[p.pos]||[]).push(p));Object.values(by).filter(a=>a.length>1&&a.some(p=>A.includes(p))).forEach(a=>task(.9,()=>{a.forEach(p=>{give(p,40)});pop('Привет, сосед!',cellXY(a[0].pos)[0],cellXY(a[0].pos)[1]-120,44,'#ffe27a');sfx('heart')},a[0]))}
  for(const p of A){const c=RING[p.pos];
   if(c.t==='tax')task(1.1,()=>{const v=r5(Math.max(0,p.cash)*.1);give(p,-v);fnt+=v;coins(p.i,cellXY(19),v);sfx('no');if(CITY[city].pot){p.jamN=1;pop('Проверка документов',...upC(p),36,'#a8d0ff',1.6)}},p);
-  if(c.t==='fnt')task(1.3,()=>{if(!fnt)return;const v=fnt;fnt=50;give(p,v);coins(cellXY(19),p.i,v);say(CITY[city].pot?'Отдых на стадионе!':'Фонтан монет!',NAMES[p.i]+' забирает '+v,1.8,COL[p.i].l);sfx('gold')},p);
+  if(c.t==='fnt')task(1.3,()=>{if(!fnt)return;const v=fnt;fnt=50;give(p,v);coins(cellXY(19),p.i,v);if(!seq)say(CITY[city].pot?'Отдых на стадионе!':'Фонтан монет!',NAMES[p.i]+' забирает '+v,1.8,COL[p.i].l);sfx('gold')},p);
   if(c.t==='start')task(.9,()=>{give(p,50);sfx('coin')},p);
   if(c.t==='sur')task(2.1,()=>surprise(p),p);
   if(c.t==='air')task(1,()=>{p.fl=1;pop((CITY[city].c?'Такси: езжай куда хочешь!':'Билет: лети куда хочешь!'),...upC(p),38,'#a8e8ff',2);sfx('whistle')},p);
@@ -490,18 +513,22 @@ function evDo(p,[t,k,v]){if(k==='money'){v=r10(Math.abs(v)*(1+era*.4))*Math.sign
  const o=act().filter(q=>!same(q.i,p.i));let s=0;o.forEach(q=>{const v=clamp(q.cash,0,20+era*10);if(v>0){give(q,-v);coins(q.i,p.i,v);s+=v}});give(p,s);return t+': +'+s}
 let darkN=false,dark=false,evL=[];
 const SUR=[p=>{const v=r10(rnd(40,110)*(1+era*.4));give(p,v);coins(cellXY(p.pos),p.i,v);return FL('money','Нашёл кошелёк')+': +'+v},p=>FL('card','Пакость в подарок')+': '+CARD[newCard(p)][0],p=>FL('card','Пакость в подарок')+': '+CARD[newCard(p)][0],p=>{const v=r5(Math.min(p.cash*.12,60+era*40));if(p.cash>v&&place(p)===1){give(p,-v);fnt+=v;coins(p.i,cellXY(19),v);return FL('lead','Лидер угощает')+': −'+v+' '+potN()}give(p,60);return FL('bday','День рождения')+': +60'},p=>{p.fl=1;return FL('fly','Билет на самолёт, лети куда хочешь')},p=>{const o=act().filter(q=>!same(q.i,p.i));let s=0;o.forEach(q=>{const v=Math.min(q.cash,20+era*10);if(v>0){give(q,-v);coins(q.i,p.i,v);s+=v}});give(p,s);return FL('gifts','Все дарят тебе подарки')+': +'+s},p=>{p.sale=1;return FL('sale','Привезли кирпич')+': стройка бесплатно'}];
-function surprise(p){const E=CITY[city].ev;let t;if(E){let F=E.filter(e=>!evL.includes(e));if(F.length<3){evL=[];F=E}const e=pick(F);evL.push(e);t=evDo(p,e)}else t=pick(SUR)(p);const[x,y]=cellXY(p.pos);burst(x,y-30,20,['#ff7a90','#ffd23f','#7df9ff'],230,11,{gr:200});say('Сюрприз!',NAMES[p.i]+'. '+t,1.9,COL[p.i].l);sfx('gift')}
+function surprise(p){const E=CITY[city].ev;let t;if(E){let F=E.filter(e=>!evL.includes(e));if(F.length<3){evL=[];F=E}const e=pick(F);evL.push(e);t=evDo(p,e)}else t=pick(SUR)(p);const[x,y]=cellXY(p.pos);burst(x,y-30,20,['#ff7a90','#ffd23f','#7df9ff'],230,11,{gr:200});if(seq)ask({p,ic:'q',lot:-1,col:COL[p.i].c,title:'Случай',L:[],text:t,btn:'Дальше'});else say('Сюрприз!',NAMES[p.i]+'. '+t,1.9,COL[p.i].l);sfx('gift')}
 function payRent(p,l){const o=P[L[l].o];if(L[l].o<0||same(o.i,p.i))return;if(dark){pop('Темно, платы нет!',...upC(p),38,'#ffe27a');return}if(o.strike>0){pop('Забастовка: бесплатно!',...upC(p),38,'#b6ffb0');return}if(p.shield){p.shield=0;pop('Щит спас!',...upC(p),46,'#a8e8ff');sfx('tink');return}
- const v=p.help?r5(rent(l)/2):rent(l);if(v>=worth(p)*.2&&v>=100){say('Ого! '+v+'!',NAMES[p.i]+' платит '+NAMR[o.i].toLowerCase(),1.8,COL[o.i].l);shake=.4;sfx('boom')}else sfx('coin');L[l].rt=T;give(p,-v);p.paid+=v;o.got+=v;give2(o,v);coins(p.i,o.i,v);buzz(p,.6,160);if(!o.best||v>o.best)o.best=v}
+ const v=due(p,l);if(v>=worth(p)*.2&&v>=100){if(!seq)say('Ого! '+v+'!',NAMES[p.i]+' платит '+NAMR[o.i].toLowerCase(),1.8,COL[o.i].l);shake=.4;sfx('boom')}else sfx('coin');L[l].rt=T;give(p,-v);p.paid+=v;o.got+=v;give2(o,v);coins(p.i,o.i,v);buzz(p,.6,160);if(!o.best||v>o.best)o.best=v}
 const give2=(p,v)=>{p.cash+=v;p.dc=v;p.dcT=T};
 /* конец очереди: долги, покупки, аукцион, игра, новости */
+/* походил: ход уйдёт к другому, только когда сам нажмёт */
+const wt=p=>p.dev&&!p.bot,nextP=()=>{const A=act();return A[(A.indexOf(P[cur])+1)%A.length]};
 function next(){Q=[];qt=0;stage++;
  if(stage===1){const D=act().filter(p=>p.cash<0);if(D.length){phase='debt';phT=0;D.forEach(p=>{p.m='debt';p.sel=0;p.debtT=22;p.bt=rnd(.8,1.4);if(!mine(p).length)bust(p)});return}return next()}
  if(stage===2){const by={};buys.forEach(b=>(by[b.l]=by[b.l]||[]).push(b.p));let any=false;for(const k in by){const l=+k;if(by[k].length>1)aucQ.push({l,w:'Двое на одном участке!'});else{const p=by[k][0];p.bl_=l;if(p.cash>=price(l)){p.m='buy';p.bt=rnd(.6,1.3);any=true}else{aucQ.push({l,w:'Не хватило денег'})}}}buys=[];if(any){phase='buy';phT=0;sfx('ok');return}return next()}
  if(stage===3){if(aucQ.length){const a=aucQ[0];aucQ=[];if(act().some(p=>p.cash>=r10(price(a.l)*.5)))return startAuc(a.l,a.w)}return next()}
+ if(stage===4&&seq&&!passed&&wt(P[cur])){passed=true;stage=3;phase='pass';phT=0;return}
+ if(again&&(stage===4||stage===5))return next();
  if(stage===4){if(miniR||lastT()&&round%(seq?4:6)===0){wasMini=true;return mgStart()}wasMini=false;return next()}
  if(stage===5){if(lastT()&&!wasMini&&round%5===3&&round<len)return doNews();if(lastT()&&!wasMini&&round%5===0){const f=CELL.map((c,l)=>l).filter(l=>L[l].o<0);if(f.length)return startAuc(pick(f),'Город продаёт участок')}return next()}
- if(stage===6&&act().some(p=>p.cash<0)){stage=0;return next()}
+ if(stage===6&&act().some(p=>p.cash<0)){stage=0;again=true;return next()}
  if(!lastT()){const A=act();cur=A[A.indexOf(P[cur])+1].i;return beginTurn()}
  if(round>=len)endMatch();else beginRound()}
 function buyLot(p,l,v){L[l].o=p.i;L[l].pt=T;p.cash-=v;const[x,y]=lotXY(l);coins(cashXY(p),[x,y],v);burst(x,y-20,16,[COL[p.i].c,'#fff'],190,11);sfx('buy');fullSay(l)}
@@ -510,13 +537,13 @@ function buyAns(p,yes){if(p.m!=='buy')return;const l=p.bl_;p.m='base';if(yes&&p.
 function startAuc(l,w){phase='auc';phT=0;au={l,w,v:r10(price(l)*.5)-10,st:PRC[l]>150?20:10,b:-1,t:5,done:0,n:0};P.forEach(p=>{p.ps=!p.on;p.bt=rnd(1.2,2.2);p.lim=undefined});sfx('drum')}
 const nextV=()=>au.v+(au.n?au.st:10);
 function bid(p){if(!au||au.done||phT<1||p.ps||au.b===p.i||p.cash<nextV())return false;au.v=nextV();au.n++;au.b=p.i;au.t=Math.max(2.1,3.6-au.n*.1);au.bT=T;sfx('bid');buzz(p,.3,60);return true}
-function stepAuc(dt){if(au.done){au.done+=dt;if(au.done>1.9){au=null;next()}return}if(phT<1)return;const o=Math.ceil(au.t);au.t-=dt;if(au.b>=0&&Math.ceil(au.t)!==o&&au.t>0)sfx('tick');const can=act().filter(p=>!p.ps&&p.i!==au.b&&p.cash>=nextV());if(!can.length)au.t=Math.min(au.t,.8);if(au.t<=0){au.done=.01;if(au.b>=0){sfx('gavel');shake=.2;buyLot(P[au.b],au.l,au.v)}else sfx('no')}}
+function stepAuc(dt){if(au.done){au.done+=dt;if(au.done>1.9&&(!humans()||au.ok)){au=null;next()}return}if(!au.go){if(humans())phT=Math.min(phT,.8);else au.go=1}if(phT<1)return;const o=Math.ceil(au.t);au.t-=dt;if(au.b>=0&&Math.ceil(au.t)!==o&&au.t>0)sfx('tick');const can=act().filter(p=>!p.ps&&p.i!==au.b&&p.cash>=nextV());if(!can.length)au.t=Math.min(au.t,.8);if(au.t<=0){au.done=.01;if(au.b>=0){sfx('gavel');shake=.2;buyLot(P[au.b],au.l,au.v)}else sfx('no')}}
 /* долг: продаём этаж или участок */
 const sellV=l=>L[l].v?r5(PRC[l]*.6*(L[l].v>3?1.4:1)*.6):r5(PRC[l]*.7);
 function sell(p,l){if(L[l].o!==p.i)return;const v=sellV(l);p.cash+=v;p.dc=v;p.dcT=T;const[x,y]=lotXY(l);coins([x,y],p.i,v);if(L[l].v){L[l].inv-=r10(PRC[l]*.6*(L[l].v>3?1.4:1));L[l].v--;L[l].pt=T}else{L[l].o=-1;L[l].inv=0;L[l].pt=T}burst(x,y-40,12,'#c9b79a',160,12,{gr:240});sfx('sell');p.sel=0;if(p.cash>=0){p.m='base';sfx('ok')}else if(!mine(p).length)bust(p)}
 function bust(p){const m=teams&&act().find(q=>q!==p&&same(q.i,p.i)&&q.cash+p.cash>=0);p.m='base';if(m){const v=-p.cash;m.cash-=v;p.cash=0;coins(cashXY(m),p.i,v);say('Друг выручил!',NAMES[m.i]+' платит за '+NAMG[p.i].toLowerCase()+': '+v,2.4,COL[m.i].l);sfx('heart');return}
- p.cash=300+era*300;p.bank++;p.help=7;newCard(p);newCard(p);const f=L.map((q,l)=>q.o<0?l:-1).filter(l=>l>=0),l=f.length?pick(f):-1;if(l>=0){L[l].o=p.i;L[l].pt=T}say(NAMES[p.i]+': новая жизнь!','Банк даёт '+p.cash+(l>=0?', «'+info(l).n+'»':'')+' и 6 раундов скидки',3,COL[p.i].l);sfx('lose')}
-function stepDebt(dt){const D=act().filter(p=>p.m==='debt');for(const p of D){p.debtT-=dt;if(p.debtT<=0){p.debtT=.5;sell(p,cheap(p))}}if(!D.length&&phT>.8&&(!banner||banner.t>1.2))next()}
+ p.cash=300+era*300;p.bank++;p.help=7;newCard(p);newCard(p);const f=L.map((q,l)=>q.o<0?l:-1).filter(l=>l>=0),l=f.length?pick(f):-1;if(l>=0){L[l].o=p.i;L[l].pt=T}const tx='Банк даёт '+p.cash+(l>=0?', «'+info(l).n+'»':'')+' и 6 раундов скидки';if(seq)ask({p,ic:'key',lot:-1,col:COL[p.i].c,title:'Новая жизнь!',L:[],text:'Деньги кончились, но игра продолжается. '+tx,btn:'Играем дальше'});else say(NAMES[p.i]+': новая жизнь!',tx,3,COL[p.i].l);sfx('lose')}
+function stepDebt(dt){const D=act().filter(p=>p.m==='debt');for(const p of D){if(seq&&!p.bot)continue;p.debtT-=dt;if(p.debtT<=0){p.debtT=.5;sell(p,cheap(p))}}if(!D.length&&phT>.8&&(!banner||banner.t>1.2))next()}
 const cheap=p=>[...mine(p)].sort((a,b)=>(full_(a)?1:0)-(full_(b)?1:0)||L[b].v-L[a].v||PRC[a]-PRC[b])[0];
 /* новости города */
 function doNews(){phase='news';phT=0;const O=[...new Set(L.map((q,l)=>q.o>=0?LQ[l]:-1))].filter(q=>q>=0),N=[
@@ -532,16 +559,18 @@ let newRec=false;setCity(SV.city);
 /* ---------- шаг ---------- */
 function step(dt){T+=dt;phT+=dt;{const d=offT-off;off=Math.abs(d)<.004?offT:off+Math.sign(d)*Math.min(Math.abs(d),dt*Math.max(.6,Math.min(15,Math.abs(d)*5)))}shake=Math.max(0,shake-dt);flash=Math.max(0,flash-dt);if(banner){banner.t+=dt;if(banner.t>banner.d)banner=null}
  for(const q of parts){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=q.gr*dt;q.vx*=1-1.5*dt}parts=parts.filter(q=>q.t<q.T);for(const q of pops)q.t+=dt;pops=pops.filter(q=>q.t<q.T);let c=0;for(const q of fly){q.t+=dt;if(q.t>=q.T)c=1}if(c){fly=fly.filter(q=>q.t<q.T);sfx('clink')}
- stepLife(dt);if(mode!=='play')return;
+ if(mode!=='play')return;
+ if(asks.length){const a=asks[0];a.t+=dt;if((!a.p.dev||a.p.bot)&&a.t>(a.text?3.6:2.6))closeAsk();return}
  if(phase==='card'){if(P.every(p=>!p.dev)&&phT>1.5)beginRound();return}
  if(phase==='main'){mainStep(dt)}else if(phase==='move')stepMove(dt);
  else if(phase==='pay'){qt-=dt;if(qt<=0){const q=Q.shift();if(q){q.f();qt=q.t}else next()}}
- else if(phase==='debt')stepDebt(dt);else if(phase==='buy'){const B=act().filter(p=>p.m==='buy');if(phT>16)B.forEach(p=>buyAns(p,false));if(!B.length)next()}
- else if(phase==='auc')stepAuc(dt);else if(phase==='mini')mgStep(dt);else if(phase==='news'){if(phT>3.1)next()}
+ else if(phase==='debt')stepDebt(dt);else if(phase==='buy'){const B=act().filter(p=>p.m==='buy');if(phT>16&&!seq)B.forEach(p=>buyAns(p,false));if(!B.length)next()}
+ else if(phase==='pass'){if(!wt(P[cur])&&phT>.4)next()}
+ else if(phase==='auc')stepAuc(dt);else if(phase==='mini')mgStep(dt);else if(phase==='news'){if(!humans()&&phT>3.1)next()}
  if(mode==='play'&&phase!=='mini')bots(dt)}
 function mainStep(dt){if(saleN&&phT<dt*2){saleN=false;saleR=true}const A=act();for(const p of A){if(p.sh>0){p.sh+=dt;if((p.sh*9|0)!==((p.sh-dt)*9|0)){sfx('rattle');buzz(p,.15,50)}}if(p.offer){p.offer.t+=dt;if(p.offer.t>20)answer(p,false)}}
  if(mv().every(p=>p.thr)&&!A.some(p=>p.offer)){mainT+=dt;if(mainT>.75)startMove();return}
- const wait=mv().filter(p=>!p.thr);left=-1;if(A.some(p=>p.offer))return;if(wait.length&&(seq?phT>35&&!P[cur].bot:wait.length<A.length&&(A.some(p=>p.thr&&!p.bot)||phT>40))){lateT=(lateT||0)+dt;left=Math.max(0,20-lateT)}else lateT=0;if(left===0){for(const p of wait){if(p.wait)cancelTr(p);if(p.m==='fly')flyGo(p);else if(p.m==='pick')setGo(p,p.opts[p.sel]);else{p.m='base';p.tr=null;throwD(p);if(p.m==='pick')setGo(p,p.opts[0])}}lateT=0}}
+ const wait=mv().filter(p=>!p.thr);left=-1;if(A.some(p=>p.offer))return;if(wait.length&&(!seq&&wait.length<A.length&&(A.some(p=>p.thr&&!p.bot)||phT>40))){lateT=(lateT||0)+dt;left=Math.max(0,20-lateT)}else lateT=0;if(left===0){for(const p of wait){if(p.wait)cancelTr(p);if(p.m==='fly')flyGo(p);else if(p.m==='pick')setGo(p,p.opts[p.sel]);else{p.m='base';p.tr=null;throwD(p);if(p.m==='pick')setGo(p,p.opts[0])}}lateT=0}}
 let left=-1,lateT=0;
 /* ---------- соперник-компьютер: играет по тем же правилам ---------- */
 /* сколько участок стоит именно этому игроку */
@@ -574,8 +603,8 @@ function mgRound(){mg.rd++;mg.rt=0;mg.win=null;for(const p of mgA()){p.g.ans=-1;
  if(mg.k==='react'){mg.w=rnd(1.2,2.6);mg.b=ri(4)}
  if(mg.k==='sum'){const n=2+Math.min(3,mg.rd),C=[5,10,20,50,100].slice(0,2+mg.rd);mg.c=Array.from({length:n},()=>pick(C));const s=mg.c.reduce((a,b)=>a+b,0),o=new Set([s]);while(o.size<4){const v=s+pick([-20,-10,-5,5,10,20,15,-15]);if(v>0)o.add(v)}mg.o=[...o].sort((a,b)=>a-b);mg.s=mg.o.indexOf(s)}
  if(mg.k==='cups'){mg.at=ri(4);mg.ps=[0,1,2,3];mg.sw=[];const n=4+mg.rd*2;for(let i=0;i<n;i++){const a=ri(4);let b=ri(3);if(b>=a)b++;mg.sw.push([a,b])}mg.sd=Math.max(.24,.5-mg.rd*.09)}}
-function mgStep(dt){mg.t=phT-1.9;for(const p of mgA())if(p.bot&&mg.t>0&&!mg.done)mgBot(p,dt);if(mg.t<0)return;
- if(mg.done){mg.done+=dt;if(mg.done>2.9){mg=null;next()}return}const k=mg.k;mg.rt+=dt;const A=mgA();
+function mgStep(dt){if(!mg.go){if(humans()){phT=Math.min(phT,1.2)}else mg.go=1}mg.t=phT-1.9;for(const p of mgA())if(p.bot&&mg.t>0&&!mg.done)mgBot(p,dt);if(mg.t<0)return;
+ if(mg.done){mg.done+=dt;if(mg.done>2.9&&(!humans()||mg.ok)){mg=null;next()}return}const k=mg.k;mg.rt+=dt;const A=mgA();
  if(k==='rain'){mg.n-=dt;if(mg.n<=0&&mg.t<9.6){mg.n=.2;const b=Math.random()<.24;mg.items.push({x:rnd(.03,.97),y:-.05,v:rnd(.42,.62)+mg.t*.02,b,g:!b&&Math.random()<.12})}for(const q of mg.items){q.y+=q.v*dt;if(q.y>.86&&q.y<.98&&!q.off)for(const p of A)if(!q.off&&p.g.out<=0&&Math.abs(p.g.x-q.x)<.052){q.off=1;const x=MX0()+q.x*740,y=MY0+q.y*430;if(q.b){p.g.s=Math.max(0,p.g.s-3);p.g.out=.7;burst(x,y,16,['#ff7a3a','#ffd23f'],240,14,{gl:1});sfx('boom');buzz(p,.9,220)}else{const v=q.g?5:1;p.g.s+=v;if(v>1)pop('+5',x,y-60,40,'#ffe27a',.8);sfx('clink')}}}mg.items=mg.items.filter(q=>q.y<1.05&&!q.off);for(const p of A){p.g.out-=dt;p.g.x=clamp(p.g.x+(p.g.out>0?0:p.g.v)*dt*.72,.04,.96)}if(mg.t>12)mgEnd()}
  if(k==='react'){if(mg.win===null){if(A.every(p=>p.g.ans===-2)||mg.rt>mg.w+4){mg.win=-1;mg.rt=0}}else if(mg.rt>.9)mg.rd<5?mgRound():mgEnd()}
  if(k==='safe'){for(const p of A){const q=p.g;if(q.n===undefined){q.n=0;q.z=rnd(.2,.8)}if(q.out>0){q.out-=dt;if(q.out<=0){q.n++;q.z=rnd(.15,.85);q.t=0}}else if(q.n<3)q.t+=dt;q.a=.5-.5*Math.cos(q.t*(2.1+q.n*.8))}if(A.every(p=>p.g.n>=3)||mg.t>16)mgEnd()}
@@ -583,7 +612,7 @@ function mgStep(dt){mg.t=phT-1.9;for(const p of mgA())if(p.bot&&mg.t>0&&!mg.done
  if(k==='pump'){if(!mg.lim)mg.lim=rnd(24,40);for(const p of A)if(p.g.s>mg.lim&&!p.g.out){p.g.out=1;p.g.s=0;sfx('boom');const x=W/2+(p.i-1.5)*180;burst(x,480,26,[COL[p.i].c,'#fff'],330,16);buzz(p,1,250)}if(mg.t>9)mgEnd()}}
 const mgRight=()=>mg.k==='sum'?mg.s:mg.ps.indexOf(mg.at);
 const cupsOn=()=>mg.rt>1.2+mg.sw.length*mg.sd;
-function mgIn(p,e,d){if(!mg||mg.t<0||mg.done||!p.g)return;const k=mg.k,q=p.g;if(k==='rain')q.v=d?d.x:0;const b=e('A')?0:e('Bb')?1:e('X')?2:e('Y')?3:-1;if(k==='pump'&&b===0)mgPump(p);if(k==='safe'&&b===0)mgStop(p);if(b>=0)mgBtn(p,b)}
+function mgIn(p,e,d){if(mg&&e('A')){if(!mg.go&&phT>.6){mg.go=1;sfx('ok');return}if(mg.done>1.6)mg.ok=1}if(!mg||mg.t<0||mg.done||!p.g)return;const k=mg.k,q=p.g;if(k==='rain')q.v=d?d.x:0;const b=e('A')?0:e('Bb')?1:e('X')?2:e('Y')?3:-1;if(k==='pump'&&b===0)mgPump(p);if(k==='safe'&&b===0)mgStop(p);if(b>=0)mgBtn(p,b)}
 function mgPump(p){if(!p.g.out){p.g.s++;sfx('pump')}}
 function mgStop(p){const q=p.g;if(q.n>=3||q.out>0)return;const e=Math.abs(q.a-q.z),v=e<.035?5:e<.085?3:e<.15?1:0;q.s+=v;q.out=.75;q.lv=v;sfx(v>2?'ok':v?'lock':'no')}
 function mgBtn(p,b){const q=p.g;if(q.ans!==-1||mg.win!==null)return;if(mg.k==='react'){if(mg.rt<mg.w){q.ans=-2;sfx('no');return}if(b===mg.b){mg.win=p.i;mg.rt=0;q.s++;sfx('ok');buzz(p,.6,120)}else{q.ans=-2;sfx('no')}}else if(mg.k==='sum'&&mg.rt>.3||mg.k==='cups'&&cupsOn()){q.ans=b;q.f=!mgA().some(z=>z!==p&&z.g.ans===mgRight())&&b===mgRight();sfx('lock')}}
@@ -629,8 +658,11 @@ function input(dt){const D=read();for(const p of P)if(p.dev&&!D.some(d=>d.id===p
   if(e('St')&&phase!=='card'){pause(true);continue}
   if(phase==='card'){if(ok&&phT>.7){sfx('ok');beginRound()}else if(e('Bb'))toLobby();continue}
   if(!p){if(e('A'))join(d.id);continue}
+  if(asks.length){const a=asks[0];if(askOk(a,p)){if(e('A'))closeAsk();else if(e('X')&&a.own&&a.p===p&&canB(p,a.lot))build(p,a.lot)}continue}
+  if(phase==='news'){if(e('A')&&phT>.7){sfx('ok');next()}continue}
+  if(phase==='pass'){if(p.i===cur&&e('A')&&phT>.45){sfx('ok');next()}continue}
   if(phase==='mini'){mgIn(p,e,d);continue}
-  if(phase==='auc'){if(e('A'))bid(p);if(e('Bb')&&au&&!au.done&&phT>1&&au.b!==p.i&&!p.ps){p.ps=true;sfx('move')}continue}
+  if(phase==='auc'){if(e('A')&&au){if(!au.go){if(phT>.5){au.go=1;sfx('ok')}}else if(au.done){if(au.done>1)au.ok=1}else bid(p)}if(e('Bb')&&au&&!au.done&&phT>1&&au.b!==p.i&&!p.ps){p.ps=true;sfx('move')}continue}
   if(phase==='buy'){if(p.m==='buy'&&phT>.35){if(e('A'))buyAns(p,true);else if(e('Bb'))buyAns(p,false)}continue}
   if(phase==='debt'){if(p.m==='debt'){const M=ringL(mine(p));if(dr===0||dr===2||dr===1||dr===3)cyc(p,M,dr);if(e('A')&&phT>.4&&M.length)sell(p,M[p.sel%M.length])}continue}
   if(phase==='main')mainIn(p,d,e,dr)}}
@@ -657,7 +689,7 @@ const slotOf=c=>((c+Math.round(offT))%24+24)%24;
 function ringStep(c,dr){c=slotOf(c);if(c<7)return dr===0||dr===1?1:-1;if(c<12)return dr===1||dr===0?1:-1;if(c<19)return dr===2||dr===3&&c>17?1:dr===0?-1:dr===3?-1:1;return dr===3||dr===2?1:-1}
 function back(){if(paused)toLobby();else if(mode==='play')pause(true);else if(mode!=='lobby')toLobby();else{const p=P.find(p=>p.dev==='k2')||P.find(p=>p.dev==='k1');if(p){if(p.ready){p.ready=false;cntT=0}else leave(p)}}}
 function pause(v){paused=v;if(!v)for(const p of P)if(p.lost&&!p.dev){p.lost=false;p.bot=p.on;p.bt=1}}
-function toLobby(){save();mode='lobby';phase='';paused=false;banner=null;cntT=0;teams=null;parts=[];pops=[];fly=[];mg=null;au=null;for(const p of P){if(p.lost)leave(p);p.ready=p.bot;p.on=!!p.dev||p.bot}contG=store.g('game',null);SV.cont=!!contG;selM=contG?4:0;setCity(SV.city);demoCity()}
+function toLobby(){save();mode='lobby';phase='';paused=false;banner=null;cntT=0;teams=null;asks=[];parts=[];pops=[];fly=[];mg=null;au=null;for(const p of P){if(p.lost)leave(p);p.ready=p.bot;p.on=!!p.dev||p.bot}contG=store.g('game',null);SV.cont=!!contG;selM=contG?4:0;setCity(SV.city);demoCity()}
 function stepLobby(dt){const A=act();if(A.some(p=>p.dev)&&A.every(p=>p.ready)){if(!cntT)cntT=3;const b=Math.ceil(cntT);cntT-=dt;if(Math.ceil(cntT)!==b&&cntT>0)sfx('tick');if(cntT<=0){cntT=0;if(!(contG&&SV.cont&&loadG())){if(A.length===1)while(act().length<4)botIn();startMatch()}}}else cntT=0}
 const full=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}},snd=()=>{S.snd=!S.snd;store.s('snd',S.snd);if(out)out.gain.value=S.snd?.8:0};
 let hits=[];const hit=(x,y,w,h,f)=>hits.push([x,y,w,h,f]);
@@ -688,53 +720,49 @@ const cashXY=p=>seq?[PBX(p).x+(PBX(p).big?190:72),PBX(p).y+(PBX(p).big?110:58)]:
 function flat(f){const a=cz,b=cox,c=coy;cz=1;cox=coy=0;base();f();cz=a;cox=b;coy=c;base()}
 /* нарисовать кусок крупнее или мельче: k масштаб, точка (x,y) */
 function at(k,x,y,f){cz=k;cox=x;coy=y;base();f();cz=1;cox=coy=0;base()}
-let bg=null,life=[],clouds=[];
+let bg=null;
 function paintBg(){if(!cv.width)return;const bm=mk(cv.width,cv.height),c=bm.getContext('2d'),C=CITY[city],R=rng(77+city*13),k=C.k;c.scale(KS,KS);c.lineJoin=c.lineCap='round';
  const q=c.createLinearGradient(0,0,W*.3,H);q.addColorStop(0,C.g[0]);q.addColorStop(1,C.g[1]);c.fillStyle=q;c.fillRect(0,0,W,H);
  for(let i=0;i<150;i++){const x=R()*W,y=R()*H;if(k==='space'){c.beginPath();c.ellipse(x,y,8+R()*16,5+R()*8,0,0,TAU);c.fillStyle=C.g[2]+'70';c.fill()}else ln(c,[[[x-4,y],[x-6,y-8]],[[x+1,y],[x+1,y-10]],[[x+5,y],[x+8,y-8]]],2.2,C.g[2]+(k==='snow'?'60':'90'))}
  /* середина: площадь с прудом */
  const mx_=X0()+SW+10,my_=Y0+TH_+10,mw=RW()-SW*2-20,mh=MH*4-20;c.fillStyle='#ffffff1c';c.beginPath();c.roundRect(mx_,my_,mw,mh,40);c.fill();
- const pond=(x,y,a,b)=>{c.fillStyle=k==='night'?'#2f4a9a':k==='space'?'#6f76a0':k==='east'?'#5fc4c8':k==='snow'?'#bfe4fa':'#6fcdf0';c.beginPath();c.ellipse(x,y,a,b,0,0,TAU);c.fill();c.strokeStyle='#ffffffa0';c.lineWidth=6;c.stroke();for(let i=0;i<5;i++)ln(c,[[[x-a*.5+i*a*.2,y-b*.4+(i*37%5)*b*.2],[x-a*.36+i*a*.2,y-b*.4+(i*37%5)*b*.2]]],3,'#ffffffb0')};
- pond(W/2+170,seq?430:665,150,62);
+
+
  /* дорога */
  const xl=X0()+SW-RD,xr=X0()+RW()-SW+RD,yt=Y0+TH_-RD,yb=Y1-TH_+RD,ring=(e,col)=>{c.strokeStyle=col;c.lineWidth=RD+e;c.beginPath();c.roundRect(xl+RD/2,yt+RD/2,xr-xl-RD,yb-yt-RD,20);c.stroke()};
  ring(12,k==='space'?'#e6e9f8':k==='east'?'#fbe7bf':'#f4efe2');ring(0,{night:'#39407a',space:'#5d6488',snow:'#8b9bb8',east:'#b08a62'}[k]||'#6d7489');c.setLineDash([22,20]);c.strokeStyle='#ffffffb8';c.lineWidth=4;c.beginPath();c.roundRect(xl+RD/2,yt+RD/2,xr-xl-RD,yb-yt-RD,20);c.stroke();c.setLineDash([]);
  for(let i=0;i<24;i++){if(i===0||i===7||i===12||i===19)continue;const r=slotR(i),b=slotB(i);c.strokeStyle='#ffffff50';c.lineWidth=3;c.beginPath();if(r.s%2===0){c.moveTo(r.x,b.ry-RD/2);c.lineTo(r.x,b.ry+RD/2)}else{c.moveTo(b.rx-RD/2,r.y);c.lineTo(b.rx+RD/2,r.y)}c.stroke()}
  /* деревья */
  const tr=(x,y,z,v)=>{const s=k==='snow'?firS(v%4):k==='east'?palmT():k==='space'?rockS(4+v%2):k==='port'?palmT():treeS(v);stamp(c,s,x,y,z)};
- const T0=seq?[[W/2-330,330,.5],[W/2+350,350,.46],[W/2-280,540,.42],[W/2+330,560,.44]]:[[W/2-370,322,.42],[W/2-322,350,.46],[W/2+372,330,.44],[W/2-380,745,.5],[W/2-330,770,.42],[W/2+378,770,.46],[W/2+330,590,.34],[W/2+20,610,.36],[W/2-60,745,.34]];T0.sort((a,b)=>a[1]-b[1]).forEach(([x,y,z],i)=>tr(x,y,z,i));
- bg=bm;life=[];clouds=k==='space'?[]:[0,1,2].map(i=>({x:rnd(0,W),y:rnd(60,900),v:rnd(8,16),z:rnd(.8,1.4)}));for(let i=0;i<7;i++)life.push({x:W/2+rnd(-330,330),y:seq?rnd(300,540):rnd(560,770),tx:W/2,ty:650,w:rnd(0,3),c:pick(['#ff7a90','#5fb8ff','#ffd23f','#8f6cf0','#4fd08a']),cow:city===0&&i<3})}
+ /* середина чистая: ничего не движется и не отвлекает */ const T0=seq?[]:[[W/2-370,322,.42],[W/2-322,350,.46],[W/2+372,330,.44],[W/2-380,745,.5],[W/2-330,770,.42],[W/2+378,770,.46],[W/2+330,590,.34],[W/2+20,610,.36],[W/2-60,745,.34]];T0.sort((a,b)=>a[1]-b[1]).forEach(([x,y,z],i)=>tr(x,y,z,i));
+ bg=bm}
 const palmT=()=>vol('plm',170,190,85,176,c=>{el(c,'#1a263a40',0,2,36,9,0);sh(c,'#a8703f',q=>{q.moveTo(-8,2);q.quadraticCurveTo(-4,-60,6,-120);q.lineTo(16,-120);q.quadraticCurveTo(8,-60,10,2)},2.4,'#4a2c12');for(const[a,l]of[[-2.9,66],[-.25,66],[-2.3,60],[-.85,60],[2.9,54],[.3,54]]){const x=10+Math.cos(a)*l,y=-106+Math.sin(a)*l*.7;sh(c,'#4fb85a',q=>{q.moveTo(10,-122);q.quadraticCurveTo(10+Math.cos(a)*l*.5,-146,x,y);q.quadraticCurveTo(10+Math.cos(a)*l*.5,-112,10,-118)},2.2,'#124a28')}},1,{o:1.8});
-const cowS=()=>vol('cow',90,64,45,54,c=>{const O='#3a2a30';for(const x of[-20,-10,10,20])ln(c,[[[x,-16],[x,0]]],6,O);sh(c,'#fff',q=>q.roundRect(-28,-38,54,26,11),2.6,O);el(c,'#4a3a44',-10,-30,9,7,0);el(c,'#4a3a44',12,-22,8,6,0);el(c,'#fff',31,-36,11,9,2.6,0,O);el(c,'#ffb3c0',36,-32,7,5,1.6,0,O);el(c,O,30,-39,1.8,2.2,0);ln(c,[[[24,-44],[21,-50]],[[36,-45],[39,-51]]],3,'#e8d9b8');ln(c,[[[-28,-32],[-36,-18]]],3,O)},1.2,{o:1.6});
-const poopS=()=>vol('lep',44,28,22,18,c=>{el(c,'#7a4e2c',0,0,17,8,0);el(c,'#8f5f38',0,-5,11,5.5,0);el(c,'#a36f45',-1,-9,6,3.4,0)},1.2,{o:1.6});
-let poop=[];
-function stepLife(dt){for(const q of clouds){q.x+=q.v*dt;if(q.x>W+200){q.x=-200;q.y=rnd(60,900)}}for(const q of life){q.w-=dt;if(q.w>0)continue;const d=hyp(q.tx-q.x,q.ty-q.y);const ex=(q.x-W/2-170)/165,ey=(q.y-(seq?425:660))/74;if(ex*ex+ey*ey<1){q.y+=(ey<0?-60:60)*dt;q.x+=(q.tx>q.x?30:-30)*dt}if(d<6){q.w=rnd(.5,3);q.tx=W/2+rnd(-340,340);q.ty=seq?pick([rnd(300,350),rnd(515,545)]):pick([rnd(560,600),rnd(735,775)]);if(q.cow&&Math.random()<.5){poop.push([q.x-20,q.y,T]);if(poop.length>5)poop.shift()}}else{const v=q.cow?22:46;q.f=q.tx<q.x?-1:1;q.x+=(q.tx-q.x)/d*v*dt;q.y+=(q.ty-q.y)/d*v*dt}}}
 /* имена улиц на обочине, внутри кольца */
-function dStreets(){if(phase==='mini'||phase==='auc'||mode==='lobby')return;CITY[city].q.forEach((q,i)=>{const L_=inQ(i).map(l=>CELL[l]),sd=c=>{const u=slotOf(c);return u<8?0:u<12?1:u<20?2:3},s=sd(L_[0]),A=L_.filter(c=>sd(c)===s).map(cellXY);if(seq&&s%2)return;const x=A.reduce((t,c)=>t+c[0],0)/A.length,y=A.reduce((t,c)=>t+c[1],0)/A.length,n=q[0].replace('улица ',''),t=CITY[city].st?'ул. '+n:n,w=tw(t,22)+24,X=s===1?x-RD/2-14-w:s===3?x+RD/2+14:x-w/2,d=seq?-12:12,Y=s===0?y+RD/2+d:s===2?y-RD/2-30-d:y-15,f=full_(LQ.indexOf(i));if(Math.abs(off-offT)>.3)return;rr(X,Y,w,30,15,f?'#ffd23f':'#141236d8',DC[i%8],2.5);txt(t,X+w/2,Y+15,22,f?'#141236':'#fff')});base()}
+function dStreets(){if(mode==='lobby')return;CITY[city].q.forEach((q,i)=>{const L_=inQ(i).map(l=>CELL[l]),sd=c=>{const u=slotOf(c);return u<8?0:u<12?1:u<20?2:3},s=sd(L_[0]),A=L_.filter(c=>sd(c)===s).map(cellXY),x=A.reduce((t,c)=>t+c[0],0)/A.length,y=A.reduce((t,c)=>t+c[1],0)/A.length,n=q[0].replace('улица ',''),t=CITY[city].st?'ул. '+n:n,w=tw(t,24)+30,f=full_(LQ.indexOf(i));
+  put(spr('st'+t+i+f,w+8,44,w/2+4,22,c=>{c.beginPath();c.roundRect(-w/2,-17,w,34,17);c.fillStyle=f?'#ffd23f':'#2a2c52';c.fill();c.strokeStyle=DC[i%8];c.lineWidth=3;c.stroke();c.font=font(24);c.textAlign='center';c.textBaseline='middle';c.fillStyle=f?'#141236':'#fff';c.fillText(t,0,1.5)}),x,y,1,1,s%2?(s===1?Math.PI/2:-Math.PI/2):0)});base()}
 function sprI(k,x,y,z){put(icoS(k),x,y,z)}
 /* угол или особая клетка */
 function dSpecial(i){const t=RING[i].t,b=cellB(i),lab=(CITY[city].c||{})[t],okt=!!CITY[city].pot,cx=b.cx,cy=b.cy;
- const card=(col,ic,name,sub)=>{const w=seq?Math.min(b.w,170):Math.min(b.w,150),h=Math.min(b.h+4,132);rr(cx-w/2,cy-h/2,w,h,22,col,'#ffffff',4);if(ic)sprI(ic,cx,cy-24,1.35);txt(name,cx,cy+26,Math.min(26,(w-14)/tw(name,26,900)*26),'#fff',{w:900,st:'#141236',sw:4});if(sub)txt(sub,cx,cy+50,20,'#fff')};
+ const card=(col,ic,name,sub)=>{const w=seq?Math.min(b.w,170):Math.min(b.w,150),h=Math.min(b.h+4,132);rr(cx-w/2,cy-h/2,w,h,22,'#4a4668','#ffffffc0',3);if(ic)sprI(ic,cx,cy-24,1.35);txt(name,cx,cy+26,Math.min(26,(w-14)/tw(name,26,900)*26),'#fff',{w:900,st:'#141236',sw:4});if(sub)txt(sub,cx,cy+50,20,'#fff')};
  if(t==='sur'){card('#c43fae','q','Случай');return}if(t==='mini'){card('#6a4ae0','pad','Игра');return}
  if(t==='start'){card('#2f9e58','house','Старт','круг +'+ST())}
  if(t==='tax'){card(okt?'#2f5fc0':'#8a5a3a',okt?'shield':'mail',lab||'Налоги','−10% денег')}
  if(t==='air')card('#1f8fb8',okt?'car':'plane',lab||'Аэропорт','куда хочешь');
  if(t==='fnt'){if(okt)card('#3a9a48','ball',lab,'');else{put(fntS(),cx,cy+4,.85);for(let k=0;k<9;k++){const a=(T*.9+k/9)%1,s=k%2?1:-1;put(dot('#d8f6ff'),cx+s*a*44,cy-56-Math.sin(a*Math.PI)*30+a*48,.26)}base();txt('Фонтан',cx,cy+27,22,'#fff',{w:900,st:'#141236',sw:4})}const s=String(fnt),w=tw(s,34,900)+58;rr(cx-w/2,cy+40-2,w,40,20,'#141236','#ffd23f',3);put(coinS(),cx-w/2+22,cy+58,.7);txt(s,cx+14,cy+58,34,'#ffe27a',{w:900})}}
 function dLot(l,ps){const i=CELL[l],b=cellB(i),x=b.cx,y=b.by,q=L[l]||{o:-1,v:0,p:PRC[l],pt:-9},I=info(l),o=q.o,C=o>=0?COL[o]:null,D=DC[LQ[l]%8],{x0,y0,w,h}=b,bg_=clamp((w-150)/60,0,1);
- const full=o>=0&&full_(l),k=CITY[city].k;if(!ps){g.globalAlpha=k==='night'?.75:.9;rr(x0,y0,w,h,16,D);g.globalAlpha=1;if(C)rr(x0+2,y0+2,w-4,h-4,14,C.c+'55',full?'#ffd23f':C.c,full?7:5);return}
+ const full=o>=0&&full_(l),k=CITY[city].k;if(!ps){if(C)rr(x0+2,y0+2,w-4,h-4,14,C.c,full?'#ffd23f':'#fff',full?8:3);else{rr(x0,y0,w,h,16,'#f1ecdf');rr(x0+8,y0+7,w-16,10,5,D)}return}
  const pk=clamp((T-q.pt)/.5,0,1),z=(.84+.1*bg_)*(pk<1?Math.max(.1,backOut(pk)):1);if(o<0)put(lotS(I.ic,LQ[l]),x,y,.92*(pk<1?Math.max(.1,backOut(pk)):1));else put(bldS(LQ[l],q.v,o,k,I.ic),x,y,z/(pk<1?1:1),z);
  if(q.v>2&&o>=0&&Math.random()<.02)part(x+rnd(-20,20),y-100,0,-20,9,1,'#ffffff80');base();
  /* табличка: имя места и сколько стоит или сколько платить */
- const free=o<0,st=!free&&P[o].strike>0||dark&&!free,R=free?q.p:rent(l),pw=Math.min(w-4,130+46*bg_),py=y+4,hot=!free&&bigM(l)>1;rr(x-pw/2,py,pw,54,12,free?'#ffffff':C.d,free?'#141236':'#fff',free?2.5:3);txt(I.n,x,py+14,Math.min(20+5*bg_,(pw-10)/tw(I.n,20,700)*20),free?'#141236':'#fff',{w:700});
+ const free=o<0,st=!free&&P[o].strike>0||dark&&!free,R=free?q.p:rent(l),pw=Math.min(w-4,130+46*bg_),py=y+4,hot=!free&&bigM(l)>1;rr(x-pw/2,py,pw,54,12,free?'#ffffff':C.d,free?'#141236':C.l,free?2.5:4);txt(I.n,x,py+14,Math.min(20+5*bg_,(pw-10)/tw(I.n,20,700)*20),free?'#141236':'#fff',{w:700});
  const s=st?'0':String(R);txt(s,x+(free?8:0),py+37,28,free?'#141236':hot&&!st?'#ffe14a':'#fff',{w:900});if(free)put(coinS(),x-tw(s,26,900)/2-15,py+31,.5);else if(hot&&!st)txt('×'+bigM(l),x+pw/2-20,py+31,19,'#ffe14a',{w:900});base();
- if(T-(q.rt||-9)<1){g.globalAlpha=1-(T-q.rt);rr(x0,y0,w,h,16,null,'#fff',10);g.globalAlpha=1}}
+ if(!free){put(faceS(P[o]),x0+w-20,y0+20,.5);base()}if(T-(q.rt||-9)<1){g.globalAlpha=1-(T-q.rt);rr(x0,y0,w,h,16,null,'#fff',10);g.globalAlpha=1}}
 /* курсор выбранного участка: рамка цвета игрока со стрелкой */
 function dSel(l,p,col){const i=CELL[l];dCell(i,p,col)}
-function dCell(i,p,col){const b=cellB(i),k=Math.sin(T*7)*4,C=col||COL[p.i].c,x=b.x0-3,y=b.y0-3,w=b.w+6,h=b.h+6;rr(x-k/2,y-k/2,w+k,h+k,20,null,'#141236',15);rr(x-k/2,y-k/2,w+k,h+k,20,null,C,9);const[ax,ay]=cellXY(i);put(faceS(p),ax,ay+6+k,.62);base()}
+function dCell(i,p,col){const b=cellB(i),k=Math.sin(T*7)*4,C=col||COL[p.i].c,x=b.x0-3,y=b.y0-3,w=b.w+6,h=Math.max(b.h+6,RING[i].t==='lot'?b.by+64-y:0);rr(x-k/2,y-k/2,w+k,h+k,20,null,'#141236',15);rr(x-k/2,y-k/2,w+k,h+k,20,null,C,9);const[ax,ay]=cellXY(i);put(faceS(p),ax,ay+6+k,.62);base()}
 const faceS=p=>spr('fc'+p.i+'_'+SV.her[p.i],100,100,50,50,c=>{el(c,COL[p.i].d,0,0,44,44,5,0,'#fff');c.save();c.beginPath();c.arc(0,0,41,0,TAU);c.clip();c.fillStyle=COL[p.i].c;c.fillRect(-50,-50,100,100);const s=heroBig(HK[SV.her[p.i]],p.i);c.translate(0,64);c.scale(.98,.98);c.drawImage(s.c,-s.ox,-s.oy,s.w,s.h);c.restore()},1.4);
 function drawWorld(){const s=shake>0?shake*26:0;shx=s?rnd(-s,s):0;shy=s?rnd(-s,s):0;g.setTransform(cz,0,0,cz,(cox+shx)*KS,(coy+shy)*KS);g.drawImage(bg,0,0);base();
- for(const q of poop)put(poopS(),q[0],q[1],1);
- if(phase!=='mini'&&phase!=='auc')for(const q of[...life].sort((a,b)=>a.y-b.y)){if(q.cow)put(cowS(),q.x,q.y+(q.w>0?0:Math.abs(Math.sin(T*6+q.x*.1))*-2),(q.f||1),1);else{const b=q.w>0?0:Math.abs(Math.sin(T*9+q.x*.05))*4;base();oval(q.x,q.y,10,4,'#0a0a2840');oval(q.x,q.y-11-b,8,11,q.c,'#141236',2);oval(q.x,q.y-27-b,7,7,'#ffd9b0','#141236',2)}}
+
  base();for(let i=0;i<24;i++)if(RING[i].t!=='lot')dSpecial(i);
  const O=LQ.map((_,l)=>l).sort((a,b)=>lotXY(a)[1]-lotXY(b)[1]);for(const l of O)dLot(l);for(const l of O)dLot(l,1);dStreets();
  if(ship>=0){for(const l of inQ(ship)){const b=cellB(CELL[l]);put(boatS(),b.cx+b.w/2-30,b.y0+34+Math.sin(T*2+l)*4,.42)}}
@@ -742,7 +770,7 @@ function drawWorld(){const s=shake>0?shake*26:0;shx=s?rnd(-s,s):0;shy=s?rnd(-s,s
  base();if(CITY[city].k==='night'&&(round%3===0||mode==='lobby')||dark){g.fillStyle=dark?'#060a2c70':'#0a0f4880';g.fillRect(0,0,W,H);if(!dark)for(const l of O)if(L[l].o>=0){const[x,y]=lotXY(l);g.globalAlpha=.4;put(glowS('#ffd86a'),x,y-40,.6);g.globalAlpha=1}base()}
  if(mode==='play'){for(const p of act())if(p.thr&&!p.arr!==undefined&&phase==='main'&&p.tc>=0){const[x,y]=cellXY(p.tc),b=Math.sin(T*6+p.i)*4;put(flagS(p.i),x+(p.i-1.5)*18,y+b,.8)}
  const B=act().map(p=>[p,...carXY(p)]).sort((a,b)=>a[2]-b[2]);for(const[p,x,y,d,h]of B){const f=d===2?-1:1,air=phase==='move'&&p.air&&!p.arr;put(shadow(),x,y,1.1);if(air){hero_(p,x-6,y-h+6,.62);put(planeS(p.i),x,y-h,1);continue}const v=d%2,j=phase==='move'&&!p.arr?Math.sin(T*30+p.i)*1.5:0;hero_(p,x-(v?0:6)*f,y-h-8+j,.6,f,v?0:.04*f);put(carS(p.i,d===1?1:d===3?2:0),x,y-h+j,.78*f,.78);if(p.shield)put(icoS('shield'),x+28,y-h-60,.7);if(p.jam||p.jamN)put(icoS('jam'),x-28,y-h-60,.7)}}
- for(const q of clouds){g.globalAlpha=.2;put(cloudS(),q.x,q.y,q.z)}g.globalAlpha=1;base()}
+ base()}
 const flagS=i=>vol('flg'+i,60,80,14,72,c=>{ln(c,[[[0,0],[0,-62]]],5,'#fff');pg(c,COL[i].c,[[2,-62],[36,-52],[2,-38]],3,COL[i].d);el(c,COL[i].c,0,0,9,5,2.4,0,'#fff')},1.4);
 function dFx(){for(const q of parts){const k=1-q.t/q.T;g.globalAlpha=Math.min(1,k*1.6);put(dot(q.col.length>7?q.col.slice(0,7):q.col,q.gl),q.x,q.y,q.z*k/12)}g.globalAlpha=1;base();for(const q of pops){const k=q.t/q.T,w=tw(q.s,q.z,900)/2+16;txt(q.s,clamp(q.x,w,W-w),q.y-ease(Math.min(1,k*1.5))*46,q.z,q.col,{st:'#141236',sw:8,w:900,a:k>.75?(1-k)*4:1,k:Math.max(.1,backOut(Math.min(1,k*6)))})}}
 function dFly(){for(const q of fly){if(q.t<0)continue;const k=q.t/q.T,e=ease(k);put(coinS(),lerp(q.x0,q.x1,e),lerp(q.y0,q.y1,e)-Math.sin(k*Math.PI)*q.up,.75+.25*Math.sin(k*Math.PI),.8)}base()}
@@ -775,7 +803,7 @@ function body(p,x,Y){const w=bw,m=x+w/2,x1=x+14,C=COL[p.i],my=!seq||p.i===cur;
   if(p.m==='pick'){(p.dice||[]).forEach((n,j)=>put(dieS(n,p.i),m+(j-(p.dice.length-1)/2)*60,Y+8,.95));base();T1('Сколько ехать?',58,27);p.opts.forEach((v,j)=>{const X=m+(j-(p.opts.length-1)/2)*72,s=j===p.sel;rr(X-32,Y+84,64,60,16,s?'#ffd23f':'#ffffff20');txt(v,X,Y+115,s?44:34,s?'#141236':'#fff',{w:900})});line(p,x1,Y+180,'A','Поехали!','#b6ffb0');return}
   if(p.m==='fly'){T1(p.fl===2?'Турбо!':CITY[city].pot?'Такси!':'Билет!',0,38,'#ffe27a');T1(p.fl===2?String(p.sel):'Куда? ◀ ▶',62,p.fl===2?70:34);line(p,x1,Y+152,'A','Поехали!','#b6ffb0');return}}
  if(phase==='buy'&&p.m==='buy'){const l=p.bl_,I=info(l);T1(I.n,-2,34,'#ffe27a');T1(I.q,30,22,'#cfd3ff');T1('Цена '+price(l),70,38);T1('Гости платят '+rent0(l),106,25,'#cfd3ff');if(!p.bot){line(p,x1,Y+152,'A','Купить!','#b6ffb0');line(p,x1,Y+197,'B','На аукцион')}return}
- if(phase==='debt'&&p.m==='debt'){const M=ringL(mine(p)),l=M[p.sel%M.length];T1('Долг '+-p.cash+'!',-2,36,'#ff9d94');if(l!==undefined){T1((L[l].v?'Этаж: ':'')+info(l).n,46,28);T1('Дадут '+sellV(l),84,32,'#ffe27a');if(!p.bot){line(p,x1,Y+140,'A','Продать','#b6ffb0');T1('◀ ▶ другой. '+Math.ceil(p.debtT)+' с',192,23,'#cfd3ff')}}return}
+ if(phase==='debt'&&p.m==='debt'){const M=ringL(mine(p)),l=M[p.sel%M.length];T1('Долг '+-p.cash+'!',-2,36,'#ff9d94');if(l!==undefined){T1((L[l].v?'Этаж: ':'')+info(l).n,46,28);T1('Дадут '+sellV(l),84,32,'#ffe27a');if(!p.bot){line(p,x1,Y+140,'A','Продать','#b6ffb0');T1(seq?'◀ ▶ другой':'◀ ▶ другой. '+Math.ceil(p.debtT)+' с',192,23,'#cfd3ff')}}return}
  if(phase==='auc'&&au){if(p.ps||p.cash<nextV()&&au.b!==p.i){T1(p.ps?'Пас':'Не хватает',60,38,'#ffffff80')}else if(au.b===p.i)T1('Твоя цена: '+au.v,60,34,C.l);else if(!p.bot){key(KB(p,'A'),m,Y+44,86*(1+.08*Math.sin(T*10)));T1('Ставлю '+nextV()+'!',116,32,'#b6ffb0');line(p,x1,Y+190,'B','Пас')}return}
  idle(p,x,Y)}
 /* между делами: что у меня есть */
@@ -788,21 +816,22 @@ function seatBox(p){const A=act(),n=A.length,k=(A.indexOf(p)-A.indexOf(P[cur])+n
 function stepSeats(dt){if(!seq||mode!=='play')return;for(const p of act()){const t=seatBox(p),b=p.bx=p.bx||{...t},k=1-Math.exp(-dt*8);for(const q of['x','y','w','h'])b[q]=lerp(b[q],t[q],k);b.big=Math.abs(b.w-t.w)<250?t.big:0}}
 function stat(p){const s=[];if(p.ad)s.push('ad');if(p.strike)s.push('strike');if(p.shield)s.push('shield');if(p.sale)s.push('sale');if(p.jam||p.jamN)s.push('jam');return s}
 const nm=p=>teams?NAMES[p.i]+(teams[p.i]?' ◆':' ●'):NAMES[p.i];
+const doing=p=>phase==='main'&&p.thr||phase==='move'?'едет':phase==='main'?(p.sh>0?'трясёт кубики':'думает'+'.'.repeat(1+(T*2|0)%3)):phase==='buy'||phase==='debt'&&p.m==='debt'?'думает'+'.'.repeat(1+(T*2|0)%3):'';
 function seatPanel(p){const b=PBX(p),{x,y,w,h}=b,C=COL[p.i],sh_=T-p.dcT<.5,cc=p.cash<0?'#ff8a80':sh_?(p.dc>0?'#b6ffb0':'#ff9d94'):'#ffe27a',lead=place(p)===1&&round>1;rr(x,y,w,h,26,'#141236f2',C.c,b.big?9:5);
- if(b.big){rr(x+7,y+7,186,h-14,20,C.d);put(faceS(p),x+100,y+74,1.32);base();if(lead)put(crownS(),x+100,y+20,1);base();txt(nm(p),x+100,y+158,32,'#fff',{w:900});const cs=String(p.cash);put(coinS(),x+232,y+60,1.7);base();txt(cs,x+274,y+62,Math.min(96,210/tw(cs,96,900)*96),cc,{al:'l',w:900});txt('Всё вместе: '+worth(p),x+212,y+116,24,'#ffffffd0',{al:'l',w:600});for(let j=0;j<3;j++){const k=p.cards[j],X=x+238+j*62,Y=y+158;rr(X-27,Y-25,54,50,12,k?'#fff':'#ffffff14',k&&j===p.cards.length-1&&T-p.newC<2?'#ffd23f':'#ffffff50',3);if(k)sprI(k,X,Y,.86);base()}stat(p).forEach((k,j)=>{oval(x+426+j*40,y+158,18,18,'#ffd23f');sprI(k,x+426+j*40,y+158,.52);base()});
+ if(b.big){rr(x+7,y+7,186,h-14,20,C.d);put(faceS(p),x+100,y+74,1.32);base();if(lead)put(crownS(),x+100,y+20,1);base();{const s=doing(p);txt(nm(p),x+100,y+(s?147:158),s?28:32,'#fff',{w:900});if(s)txt(s,x+100,y+173,20,'#ffe27a')}const cs=String(p.cash);put(coinS(),x+232,y+60,1.7);base();txt(cs,x+274,y+62,Math.min(96,210/tw(cs,96,900)*96),cc,{al:'l',w:900});txt('Всё вместе: '+worth(p),x+212,y+116,24,'#ffffffd0',{al:'l',w:600});for(let j=0;j<3;j++){const k=p.cards[j],X=x+238+j*62,Y=y+158;rr(X-27,Y-25,54,50,12,k?'#fff':'#ffffff14',k&&j===p.cards.length-1&&T-p.newC<2?'#ffd23f':'#ffffff50',3);if(k)sprI(k,X,Y,.86);base()}stat(p).forEach((k,j)=>{oval(x+426+j*40,y+158,18,18,'#ffd23f');sprI(k,x+426+j*40,y+158,.52);base()});
   const n=mine(p).length;if(n)lotsRow(p,x+522,y+44,4,1,n>8?12:8);else{txt('Участков',x+610,y+56,28,'#cfd3ff');txt('пока нет',x+610,y+92,28,'#cfd3ff')}return}
  rr(x+5,y+5,w-10,66,20,C.d);put(faceS(p),x+38,y+38,.64);base();if(lead)put(crownS(),x+38,y+10,.6);base();txt(nm(p),x+72,y+22,22,'#fff',{al:'l'});const cs=String(p.cash);put(coinS(),x+84,y+50,.62);base();txt(cs,x+102,y+50,Math.min(40,100/tw(cs,40,900)*40),cc,{al:'l',w:900});
  stat(p).slice(0,2).forEach((k,j)=>{oval(x+w-22,y+22+j*32,14,14,'#ffd23f');sprI(k,x+w-22,y+22+j*32,.4);base()});
  const act_=p.offer||phase==='main'&&(p.m!=='base'&&p.m!=='done')||phase==='debt'&&p.m==='debt'||phase==='auc';if(!act_){for(let j=0;j<3;j++){const k=p.cards[j],X=x+34+j*46;if(k)sprI(k,X,y+94,.66);else{oval(X,y+94,5,5,'#ffffff30')}base()}txt(worth(p),x+w-14,y+94,22,'#ffffffb0',{al:'r',w:600})}
  bw=w/.79;at(.79,x,y+88,()=>body(p,0,0));base()}
 /* середина: крупное меню того, чей ход */
-function curBody(){const p=P[cur];if(allS()||phase==='news'||phase==='card')return;const on_=phase==='main'||phase==='buy'&&p.m==='buy'||phase==='debt'&&p.m==='debt';if(!on_)return;const buy=phase==='buy',X=buy?W/2+4:W/2-170;if(buy)at(.7,W/2-10-300*.7-W/2*0,0,()=>{});rr(X,238,340,318,30,'#141236f2',COL[p.i].c,6);bw=255;at(1.3,X+4,238+42,()=>body(p,0,0));if(buy)buyCard1(p,W/2-172,397,.72)}
+function curBody(){const p=P[cur];if(asks.length||banner&&p.bot||allS()||phase==='news'||phase==='card')return;const on_=phase==='main'||phase==='buy'&&p.m==='buy'||phase==='debt'&&p.m==='debt';if(!on_)return;const buy=phase==='buy',X=buy?W/2+4:W/2-170;if(buy)at(.7,W/2-10-300*.7-W/2*0,0,()=>{});rr(X,238,340,318,30,'#141236f2',COL[p.i].c,6);bw=255;at(1.3,X+4,238+42,()=>body(p,0,0));if(buy)buyCard1(p,W/2-172,397,.72)}
 function buyCard1(p,x,y,k){at(k,x,y,()=>buyCardAt(p,0,0,300))}
 function drawSeats(){const A=act().filter(p=>p.i!==cur);for(const p of A)seatPanel(p);seatPanel(P[cur]);curBody()}
 function offerBox(o,x,Y){const t=o.offer,p=P[t.f],w=bw,m=x+w/2,T1=(s,yy,z,col)=>txt(s,m,Y+yy,Math.min(z,(w-24)/tw(s,z,800)*z),col||'#fff');T1(NAMES[p.i]+' хочет',-10,25,COL[p.i].l);T1(info(t.l).n,24,34,'#ffe27a');T1(t.money>=0?'Даёт '+t.money:'Просит '+-t.money,66,34,t.money>=0?'#b6ffb0':'#ff9d94');if(t.my>=0)T1('и «'+info(t.my).n+'»',102,28);if(o.bot)T1('Думаю'+'.'.repeat(1+(T*3|0)%3),150,28,'#cfd3ff');else{line(o,x+14,Y+150,'A','По рукам!','#b6ffb0');line(o,x+14,Y+195,'B','Нет')}}
 /* выделения на поле для тех, кто выбирает */
 function dCursors(){if(mode!=='play')return;for(const p of act()){if(p.bot&&p.m!=='wait')continue;if(phase==='main'&&!p.thr){if(p.m==='build'){const M=ringL(mine(p));if(M.length)dSel(M[p.sel%M.length],p)}if((p.m==='trade'||p.m==='wait')&&p.tr){dSel(p.tr.l,p);if(p.tr.my>=0)dSel(p.tr.my,p)}if(p.m==='pick')dCell((p.pos+p.opts[p.sel])%24,p);if(p.m==='fly')dCell(p.fl===2?(p.pos+p.sel)%24:p.sel,p)}if(phase==='debt'&&p.m==='debt'){const M=ringL(mine(p));if(M.length)dSel(M[p.sel%M.length],p)}}
- if(phase==='buy')for(const p of act())if(p.m==='buy')dSel(p.bl_,p);if(phase==='auc'&&au)dSel(au.l,au.b>=0?P[au.b]:P[0],au.b>=0?0:'#ffd23f')}
+ if(phase==='buy')for(const p of act())if(p.m==='buy')dSel(p.bl_,p);if(asks[0]&&phase==='land')dCell(asks[0].p.pos,asks[0].p);if(phase==='auc'&&au)dSel(au.l,au.b>=0?P[au.b]:P[0],au.b>=0?0:'#ffd23f')}
 /* ---------- экраны ---------- */
 const CX0=()=>W/2-391,CW_=()=>782,CY0=Y0+TH_+14,CH_=MH*4-28;
 function hintRow(R,y){let tot=-40;const z=60;for(const r of R)tot+=(r.w=Math.max(z,r[0].length>1?tw(r[0],30)+30:0))+tw(r[1],44)+16+56+40;let X=W/2-tot/2;for(const r of R){const w=r.w+tw(r[1],44)+16+56;rr(X,y-46,w,92,46,'#1d1b48','#fff',4);hit(X,y-46,w,92,r[2]);key(r[0],X+28+r.w/2,y,z);txt(r[1],X+28+r.w+16,y,44,'#fff',{al:'l'});X+=w+40}}
@@ -814,7 +843,18 @@ function seqInfo(){if(act().length>3&&allS())return;const w=250,x=X0()+RW()-SW-8
  const E=[];if(dark)E.push(['Света нет: платы нет','#ffe27a']);if(lastR())E.push(['Последний рывок: ×2','#ffb14a']);if(nightN())E.push(['Ночь: плата ×2','#ffe27a']);if(fair)E.push([qn(fair.q)+': ярмарка ×2','#ffe27a']);if(ship>=0)E.push([qn(ship)+': корабль ×2','#a8e8ff']);if(saleR)E.push(['Стройка за полцены','#b6ffb0']);
  if(E.length)E.slice(0,4).forEach((q,i)=>txt(q[0],c,y+122+i*36,fit(q[0],24,w-24),q[1]));else if(round<=TIPQ.length&&P.some(p=>p.dev)){const t=TIPQ[round-1].replace(/^([XYB]):/,(m,k)=>KB(H1(),k)+':').replace('Держи A','Держи '+KB(H1(),'A'));wrap(t,24,w-28).slice(0,5).forEach((l,i)=>txt(l,c,y+118+i*29,24,'#fff'))}
  if(phase==='main'&&left>=0&&left<13)txt(Math.ceil(left),W/2+230,400,110,left<5?'#ff8a80':'#ffe27a',{st:'#141236',sw:12,w:900})}
-function seqMid(){if(banner)drawBan()}
+/* карточка «что случилось» */
+function drawAsk(){const a=asks[0],p=a.p,k=backOut(clamp(a.t*5,.02,1)),x=W/2-383,y=236,w=766,h=322,c=x+490,ok=!p.bot&&p.dev,mw=520;rr(x,y,w,h,32,'#fffdf2',a.col,9);rr(x+16,y+16,196,h-32,24,a.lot>=0?DC[LQ[a.lot]%8]:'#e6e0f7');
+ if(a.lot>=0){const q=L[a.lot],I=info(a.lot);if(q.o<0)put(lotS(I.ic,LQ[a.lot]),x+114,y+218,1.7*k);else put(bldS(LQ[a.lot],q.v,q.o,CITY[city].k,I.ic),x+114,y+232,1.3*k)}else put(icoS(a.ic),x+114,y+158,2.7*k);
+ put(faceS(p),x+52,y+52,.76);base();txt(a.title,c,y+46,fit(a.title,50,mw,900),'#141236',{w:900});
+ if(a.text){const L_=wrap(a.text,36,mw);const z=L_.length>4?30:36,M=wrap(a.text,z,mw);M.forEach((l,i)=>txt(l,c,y+142+(i-(M.length-1)/2)*z*1.22,z,'#2b2850'))}
+ else{txt(a.L[0],c,y+90,fit(a.L[0],30,mw),'#5a5480');const bc={'#ff9d94':'#d1332e','#b6ffb0':'#1f8a44','#a8e8ff':'#1f7fb0','#ffe27a':'#a56a00'}[a.bc];txt(a.big,c,y+148,fit(a.big,68,mw,900),bc,{w:900});const l2=a.L2||(a.meet?'Встретил соседа: каждому по 40':'');if(l2)txt(l2,c,y+202,fit(l2,28,mw),a.warn?'#d1332e':'#5a5480')}
+ const by=y+h-50;if(ok){const xb=a.own&&canB(p,a.lot),R=[['A',a.btn]];if(xb)R.push(['X','Этаж за '+cost(p,a.lot)]);const z=R.length>1?28:34;let tot=-18;R.forEach(r=>{r.k=KB(p,r[0]);r.kw=Math.max(50,r.k.length>1?tw(r.k,25)+25:0);r.w=r.kw+tw(r[1],z)+48;tot+=r.w+18});const s=Math.min(1,mw/tot);let X=c-tot/2;const pu=1+.03*Math.sin(T*6);R.forEach((r,i)=>{rr(X,by-34,r.w,68,34,i?'#2450a8':'#1f7a3a','#141236',3);hit(X,by-34,r.w,68,()=>{if(!i)a.t>.45&&closeAsk();else build(p,a.lot)});key(r.k,X+16+r.kw/2,by,50*(i?1:pu));txt(r[1],X+r.kw+28,by,z,'#fff',{al:'l'});X+=r.w+18})}
+ else txt(NAMES[p.i]+': играет компьютер',c,by,26,'#8a84a8')}
+/* всё сделал: жмёт сам и отдаёт ход */
+function drawPass(){const p=P[cur],q=nextP(),c=W/2,k=backOut(clamp(phT*4,.02,1)),end=lastT()&&round>=len;rr(c-383,262,766,270,32,'#fffdf2',COL[p.i].c,9);put(faceS(p),c-290,350,1.15*k);if(!end&&q!==p){put(faceS(q),c+290,350,1.15*k);base();txt('▶',c+200,352,50,COL[q.i].c)}base();txt(end?'Последний ход сделан':'Ход сделан',c-20,328,fit(end?'Последний ход сделан':'Ход сделан',50,400,900),'#141236',{w:900});if(!end)txt('Дальше ходит '+NAMES[q.i].toLowerCase(),c-20,380,28,'#5a5480');
+ const key_=KB(p,'A'),t=end?'Итоги':'Передать ход',kw=Math.max(56,key_.length>1?tw(key_,28)+28:0),w=kw+tw(t,40)+60,x=c-w/2,y=468;rr(x,y-38,w,76,38,'#1f7a3a','#141236',3);hit(x,y-38,w,76,()=>{if(phase==='pass'&&phT>.45){sfx('ok');next()}});key(key_,x+18+kw/2,y,56*(1+.03*Math.sin(T*6)));txt(t,x+kw+32,y,40,'#fff',{al:'l'})}
+function seqMid(){if(asks.length)drawAsk();else if(phase==='pass'&&wt(P[cur]))drawPass();else if(banner)drawBan()}
 /* середина поля: ход игры и подсказка */
 function mid(){const c=W/2;if(phase==='main'||phase==='move'||phase==='pay'||phase==='buy'||phase==='debt'){
   if(banner)drawBan();
@@ -827,11 +867,13 @@ function buyCardAt(p,x,y,w){const l=p.bl_,I=info(l),C=COL[p.i],k=backOut(clamp(p
 function buyCards(){const A=act().filter(p=>p.bl_>=0&&(p.m==='buy')),n=A.length,w=Math.min(300,780/n-14);A.forEach((p,i)=>{buyCardAt(p,W/2+(i-(n-1)/2)*(w+14),500,w)})}
 function boxC(col){rr(CX0(),CY0,CW_(),CH_,40,'#1d1b48f6',col||'#ffd23f',7)}
 function drawAuc(){if(!au)return;const c=W/2,l=au.l,I=info(l);boxC(au.b>=0?COL[au.b].c:'#ffd23f');txt('Аукцион',c,288,66,'#ffe27a',{w:900,st:'#141236',sw:9});txt(au.w,c,338,28,'#cfd3ff',{w:600});rr(c-330,372,230,230,30,DC[LQ[l]%8],'#fff',5);sprI(I.ic,c-215,470,2.9);base();txt(I.n,c-215,564,fit(I.n,34,210,900),'#141236',{w:900});
- txt(I.q+', обычная цена '+PRC[l],c+20,632,28,'#cfd3ff',{w:600});const v=au.n?au.v:nextV();txt(au.n?'Цена':'Начинаем с',c+130,398,34,'#fff');txt(v,c+130,480,130,au.b>=0?COL[au.b].l:'#fff',{w:900,k:1+.25*Math.max(0,1-(T-(au.bT||-9))*4)});
- if(au.done){txt(au.b>=0?'Продано! '+NAMES[au.b]:'Никто не взял',c,706,54,au.b>=0?COL[au.b].l:'#cfd3ff',{w:900})}else{if(au.b>=0)txt(NAMES[au.b]+' впереди',c+130,574,36,COL[au.b].l);const k=clamp(au.t/(au.n?3.6:5),0,1);rr(c-330,684,660,42,21,'#ffffff20');rr(c-330,684,Math.max(42,660*k),42,21,au.t<1.2?'#ff5a5a':'#ffd23f');txt(phT<1?'Приготовились!':'Жми '+KB(H1(),'A')+', чтобы поднять цену',c,750,30,'#fff')}}
-function drawNews(){const c=W/2,k=backOut(clamp(phT*3,0,1));if(!news)return;rr(c-385,300,770,330,40,'#fffdf2','#141236',7);txt('Новости города',c,344,30,'#8a5a3a');put(icoS(news[2]),c,418,1.8*k);base();txt(news[0],c,504,fit(news[0],64,720,900),'#141236',{w:900});para(news[1],c,562,32,'#3a3a5a',700)}
-function drawMini(){if(!mg)return;const c=W/2,A=mgA(),X=MX0();boxC('#7df9ff');const M=MGT[mg.k];if(mg.t<0){txt(M[0],c,400,90,'#ffe27a',{w:900,st:'#141236',sw:12,k:Math.max(.05,backOut(clamp(phT*3,0,1)))});para(M[1].replace('A:',KB(H1(),'A')+':'),c,500,38,'#fff',700);txt('Играют все! Приз из банка',c,620,34,'#a8e8ff');return}
- if(mg.done){txt('Призы',c,284,60,'#ffe27a',{w:900});[...A].sort((a,b)=>mg.pr[a.i][0]-mg.pr[b.i][0]).forEach((p,i)=>{const y=370+i*98;rr(c-300,y-42,600,86,26,COL[p.i].d,mg.pr[p.i][0]?'#ffffff40':'#ffd23f',5);put(faceS(p),c-246,y,.78);base();txt(NAMES[p.i],c-190,y,38,'#fff',{al:'l'});txt(mg.pr[p.i][1]?'+'+mg.pr[p.i][1]:'0',c+270,y,56,'#ffe27a',{al:'r',w:900})});return}
+ if(!(au.done>1))txt(I.q+', обычная цена '+PRC[l],c+20,632,28,'#cfd3ff',{w:600});const v=au.n?au.v:nextV();txt(au.n?'Цена':'Начинаем с',c+130,398,34,'#fff');txt(v,c+130,480,130,au.b>=0?COL[au.b].l:'#fff',{w:900,k:1+.25*Math.max(0,1-(T-(au.bT||-9))*4)});
+ if(au.done){if(au.done>1)waitBtn('Дальше',716,()=>{if(au)au.ok=1});txt(au.b>=0?'Продано! '+NAMES[au.b]:'Никто не взял',c,au.done>1?652:706,au.done>1?46:54,au.b>=0?COL[au.b].l:'#cfd3ff',{w:900})}else{if(au.b>=0)txt(NAMES[au.b]+' впереди',c+130,574,36,COL[au.b].l);if(!au.go){waitBtn('Начать торги',706,()=>{if(au)au.go=1});return}const k=clamp(au.t/(au.n?3.6:5),0,1);rr(c-330,684,660,42,21,'#ffffff20');rr(c-330,684,Math.max(42,660*k),42,21,au.t<1.2?'#ff5a5a':'#ffd23f');txt(!au.go?'':phT<1?'Приготовились!':'Жми '+KB(H1(),'A')+', чтобы поднять цену',c,750,30,'#fff')}}
+/* кнопка поверх панели: игра ждёт */
+const waitBtn=(t,y,f)=>{if(humans())hintRow([[KB(H1(),'A'),t,f]],y)};
+function drawNews(){const c=W/2,k=backOut(clamp(phT*3,0,1));if(!news)return;rr(c-385,300,770,330,40,'#fffdf2','#141236',7);txt('Новости города',c,344,30,'#8a5a3a');put(icoS(news[2]),c,418,1.8*k);base();if(phT>.7&&humans())hintRow([[KB(H1(),'A'),'Дальше',()=>next()]],seq?690:700);txt(news[0],c,504,fit(news[0],64,720,900),'#141236',{w:900});para(news[1],c,562,32,'#3a3a5a',700)}
+function drawMini(){if(!mg)return;const c=W/2,A=mgA(),X=MX0();boxC('#7df9ff');const M=MGT[mg.k];if(mg.t<0){txt(M[0],c,400,90,'#ffe27a',{w:900,st:'#141236',sw:12,k:Math.max(.05,backOut(clamp(phT*3,0,1)))});para(M[1].replace('A:',KB(H1(),'A')+':'),c,500,38,'#fff',700);txt('Играют все! Приз из банка',c,590,34,'#a8e8ff');if(!mg.go&&phT>.6)waitBtn('Начали!',690,()=>{if(mg)mg.go=1});return}
+ if(mg.done){if(mg.done>1.6)waitBtn('Дальше',724,()=>{if(mg)mg.ok=1});txt('Призы',c,272,50,'#ffe27a',{w:900});[...A].sort((a,b)=>mg.pr[a.i][0]-mg.pr[b.i][0]).forEach((p,i)=>{const y=342+i*88;rr(c-300,y-40,600,80,26,COL[p.i].d,mg.pr[p.i][0]?'#ffffff40':'#ffd23f',5);put(faceS(p),c-246,y,.78);base();txt(NAMES[p.i],c-190,y,38,'#fff',{al:'l'});txt(mg.pr[p.i][1]?'+'+mg.pr[p.i][1]:'0',c+270,y,56,'#ffe27a',{al:'r',w:900})});return}
  const k=mg.k,row=(y,f)=>A.forEach((p,i)=>f(p,c+(i-(A.length-1)/2)*180,y));
  if(k==='rain'){rr(X-8,MY0+418,756,14,7,'#5fae48');for(const q of mg.items){const x=X+q.x*740,y=MY0+q.y*430;if(q.b)put(ball(0),x,y,1.1),put(bombS(),x,y,1);else put(q.g?icoS('gem'):coinS(),x,y,q.g?1.1:1)}for(const p of A){const x=X+p.g.x*740,y=MY0+420;hero_(p,x,y,.85,p.g.v<0?-1:1,p.g.out>0?Math.sin(T*26)*.25:0);base()}A.forEach((p,i)=>{const x=c+(i-(A.length-1)/2)*180;put(faceS(p),x-34,735,.5);base();txt(p.g.s,x+22,735,48,COL[p.i].l,{w:900})})}
  if(k==='react'){txt('Раунд '+mg.rd+' из 5',c,276,32,'#cfd3ff');if(mg.win===null){if(mg.rt<mg.w)txt('Ждём…',c,440,80,'#ffffff90',{w:900});else{const z=210;GP()?key(BT[mg.b],c,440,z):key(BT[mg.b]==='A'?'A: Пробел / Enter':BT[mg.b]==='B'?'B: Q / ⌫':BT[mg.b]==='X'?'X: E / Shift':'Y: R / /',c,440,120)}}else txt(mg.win>=0?NAMES[mg.win]+'!':'Никто!',c,440,96,mg.win>=0?COL[mg.win].l:'#fff',{w:900});scores(row,p=>p.g.ans===-2)}
@@ -843,18 +885,18 @@ function drawMini(){if(!mg)return;const c=W/2,A=mgA(),X=MX0();boxC('#7df9ff');co
 function scores(row,bad,rdy){row(690,(p,x,y)=>{put(faceS(p),x-32,y,.62);base();txt(p.g.s,x+30,y,52,COL[p.i].l,{w:900});if(bad(p))txt('✕',x-32,y,60,'#ff5a5a',{w:900,st:'#fff',sw:4});else if(rdy&&rdy(p))txt('✓',x-6,y+24,34,'#b6ffb0',{w:900,st:'#141236',sw:6})})}
 const bombS=()=>vol('bmb',56,60,28,34,c=>{el(c,'#33304a',0,0,19,19,3,0,'#0d0b1e');ln(c,[[[8,-16],[14,-25]]],4,'#a8703f');el(c,'#ffb02e',15,-27,5,5,0);el(c,'#ffffff90',-7,-7,4,4,0)},1.4),balS=i=>vol('bal'+i,120,130,60,55,c=>{pg(c,COL[i].d,[[-8,56],[8,56],[0,44]],0);el(c,gr(c,-50,50,COL[i].l,COL[i].c),0,0,46,50,3,0,COL[i].d);el(c,'#ffffffa0',-16,-20,8,12,0)},1.6),cupB=()=>vol('cupb',120,130,60,80,c=>{pg(c,gr(c,-60,40,'#ff8a6a','#c8323a'),[[-30,-56],[30,-56],[46,42],[-46,42]],3.4,'#5c1020');sh(c,'#fff',q=>q.rect(-41,8,82,12),0)},1.3);
 function drawCard(){const c=W/2,C=CITY[city],k=backOut(clamp(phT*3,0,1));dim(.5);rr(c-600,150,1200,640,44,'#1d1b48f6','#ffd23f',7);txt(C.n,c,250,fit(C.n,120,1100,900),'#ffe27a',{st:'#141236',sw:14,w:900,k:Math.max(.05,k)});txt(C.r,c,345,fit(C.r,42,1120),'#a8e8ff');
- [['turbo',SV.sq?'Все бросают кубики сразу':'Чей ход, того сторона внизу'],['house','Покупай участки, строй дома'],['crown','Кто богаче к концу, тот победил']].forEach(([i,t],j)=>{const x=c+(j-1)*380;rr(x-175,410,350,270,30,'#ffffff14');if(j===0){put(dieS(1+((T*3)|0)%6,0),x-40,500,1.6,1.6,Math.sin(T*3)*.2);put(dieS(1+((T*3+3)|0)%6,1),x+40,500,1.6,1.6,-Math.sin(T*3)*.2)}else if(j===1)for(let v=0;v<3;v++)put(bldS(v*2,v*2+1,v,C.k,['bread','star','crown'][v]),x-100+v*100,565,.72);else{put(coinS(),x-50,540,2.4);put(cupS(),x+40,510,1.7)}base();para(t,x,612,31,'#fff',320)});
+ [['turbo',SV.sq?'Все бросают кубики сразу':'Чей ход, тот внизу'],['house','Покупай участки, строй дома'],['crown','Кто богаче к концу, тот победил']].forEach(([i,t],j)=>{const x=c+(j-1)*380;rr(x-175,410,350,270,30,'#ffffff14');if(j===0){put(dieS(1+((T*3)|0)%6,0),x-40,500,1.6,1.6,Math.sin(T*3)*.2);put(dieS(1+((T*3+3)|0)%6,1),x+40,500,1.6,1.6,-Math.sin(T*3)*.2)}else if(j===1)for(let v=0;v<3;v++)put(bldS(v*2,v*2+1,v,C.k,['bread','star','crown'][v]),x-100+v*100,565,.72);else{put(coinS(),x-50,540,2.4);put(cupS(),x+40,510,1.7)}base();para(t,x,612,31,'#fff',320)});
  txt((LENQ.concat(LENS).find(q=>q[0]===len)||LENS[0])[1]+' игра: '+len+' раундов',c,735,36,'#fff');if(phT>.7)hintRow([[KB(H1(),'A'),'Начали!',beginRound]],872)}
 function drawEnd(){const c=W/2,n=endL.length;dim(.66);const top=endL[0],t=teams?'Победила пара '+(teams[top.p.i]?'◆':'●')+'!':n>1&&endL[1].w===top.w?'Ничья!':'Самый богатый: '+NAMES[top.p.i].toLowerCase()+'!';txt(t,c,84,fit(t,92,W-120,900),COL[top.p.i].l,{st:'#141236',sw:13,w:900});
  const pw=Math.min(400,(W-80)/n),o=n>2?[1,0,2,3]:[0,1],mx_=Math.max(1,top.w,...endL.map(e=>e.w)),x0=c-n*pw/2;o.filter(i=>endL[i]).forEach((r,j)=>{const e=endL[r],p=e.p,m=x0+pw*(j+.5),k=ease(clamp(phT/2.4,0,1)),h=70+310*(e.w/mx_)*k,y=830-h;rr(m-pw/2+10,y,pw-20,880-y,24,COL[p.i].d,COL[p.i].c,5);hero_(p,m,y-Math.abs(Math.sin(T*4+r))*(place(p)===1?20:4),1.55,1,0,true);if(place(p)===1&&phT>2.4)put(cupS(),m+pw*.33,y-70,1.3);base();const v=Math.round(e.w*k);put(coinS(),m-tw(String(v),62,900)/2-16,y+48,1);base();txt(v,m+22,y+48,62,'#ffe27a',{w:900});if(phT>2.4&&h>210)[['Деньги',e.cash],['Участки',e.land],['Дома',e.bld]].forEach((q,i)=>{txt(q[0],m-pw/2+34,y+104+i*36,28,'#fff',{al:'l',w:600});txt(q[1],m+pw/2-34,y+104+i*36,28,'#fff',{al:'r'})})});
  const T2=[];const bestR=[...act()].sort((a,b)=>(b.best||0)-(a.best||0))[0];if(bestR&&bestR.best)T2.push('Самая большая плата: '+NAMES[bestR.i].toLowerCase()+', '+bestR.best);if(newRec)T2.push('Новый рекорд города!');if(phT>2.4){txt(T2.join('.  '),c,162,34,'#ffe08a',{st:'#141236',sw:6})}if(Math.random()<.1&&phT>2.4)burst(rnd(200,W-200),rnd(150,360),14,['#ff7a90','#ffd23f','#7df9ff','#b98bff'],230,9,{gl:1,gr:160});if(phT>3)hintRow([[KB(H1(),'A'),'В меню',toLobby]],954)}
 function drawPause(){hits=[];dim(.8);txt('Пауза',W/2,300,130,'#fff',{w:900});if(P.some(p=>p.lost))txt('Геймпад отключился. Включи его и нажми A',W/2,420,40,'#ffb4ab');else txt('Партия сохраняется сама: можно выйти и продолжить завтра',W/2,420,40,'#a8e8ff');hintRow([[GP()?'A':'Пробел','Играть',()=>pause(false)],[GP()?'B':'Esc','Меню',toLobby]],570)}
 /* город на заставке: уже построенный */
-function demoCity(){seq=!SV.sq;off=offT=0;round=1;era=2;fnt=140;fair=null;ship=-1;dark=false;const R=rng(city*31+5);L=PRC.map((v,i)=>({o:LQ[i]%4,v:i%3===2?0:1+Math.floor(R()*4.9),p:v,inv:0,b:false,pt:-9}));L[3].o=-1;L[9].o=-1;L[3].v=L[9].v=0;P.forEach(p=>{Object.assign(p,{pos:0,arr:true,cards:[],ad:0,strike:0});});poop=[];paintBg()}
+function demoCity(){seq=!SV.sq;off=offT=0;round=1;era=2;fnt=140;fair=null;ship=-1;dark=false;const R=rng(city*31+5);L=PRC.map((v,i)=>({o:LQ[i]%4,v:i%3===2?0:1+Math.floor(R()*4.9),p:v,inv:0,b:false,pt:-9}));L[3].o=-1;L[9].o=-1;L[3].v=L[9].v=0;P.forEach(p=>{Object.assign(p,{pos:0,arr:true,cards:[],ad:0,strike:0});});paintBg()}
 function drawLobby(){const c=W/2,pn=padL(),gp=GP(),any=P.some(p=>p.dev);dim(.55);
  txt('Город мой!',c,72,124,'#ffe27a',{st:'#141236',sw:17,w:900,k:1+.012*Math.sin(T*2)});txt('Покупай улицы, строй дома, стань самым богатым',c,152,32,'#fff',{st:'#141236',sw:8});
  const rows=[['Город',CITY[city].n,CITY[city].r],['Игра',LN()[SV.len][1]+', '+LN()[SV.len][0]+' раундов','примерно '+LTXT[SV.sq?1:0][SV.len]],['Кто с кем',SV.gm?'Двое на двое: 1+'+[2,3,4][SV.pair]:'Каждый за себя',SV.gm?(gp?'X':'4')+': поменять пары':''],['Ходы',SV.sq?'Все бросают сразу':'По очереди',SV.sq?'никто не ждёт':'чей ход, тот внизу']];if(contG)rows.push(['Партия',SV.cont?'Продолжить':'Начать новую',SV.cont?CITY[contG.city].n+', раунд '+contG.round+' из '+contG.len:'прошлая сотрётся']);
- const rh=contG?51:56,y0=182;if(cntT>0){txt(Math.ceil(cntT),c,330,190,'#ffd85c',{st:'#141236',sw:16,w:900,k:1+.2*(cntT%1)})}else rows.forEach((r,i)=>{const on_=i===selM,Y=y0+i*rh+26,Z=1000,off=contG&&SV.cont&&i<3;rr(c-Z/2,Y-23,Z,46,23,on_?'#2f4ab8f0':'#1d1b48e0',on_?'#ffd85c':'#ffffff30',on_?5:2);hit(c-Z/2,Y-28,Z,56,()=>{selM=i;mSel(1)});const a=off?.45:1;txt(r[0],c-Z/2+34,Y,28,'#cfd3ff',{al:'l',a});txt(r[1],c-60,Y,fit(r[1],34,400,900),'#ffe27a',{w:900,a});if(i)txt(r[2],c+Z/2-30,Y,fit(r[2],25,330),'#fff',{al:'r',w:600,a});if(on_){txt('◀',c-286,Y,32,'#ffd85c');txt('▶',c+166,Y,32,'#ffd85c')}});
+ const rh=contG?51:56,y0=182;if(cntT>0){txt(Math.ceil(cntT),c,330,190,'#ffd85c',{st:'#141236',sw:16,w:900,k:1+.2*(cntT%1)})}else rows.forEach((r,i)=>{const on_=i===selM,Y=y0+i*rh+26,Z=1000,off=contG&&SV.cont&&i<3;rr(c-Z/2,Y-23,Z,46,23,on_?'#2f4ab8f0':'#1d1b48e0',on_?'#ffd85c':'#ffffff30',on_?5:2);hit(c-Z/2,Y-28,Z,56,()=>{selM=i;mSel(1)});const a=off?.45:1;txt(r[0],c-Z/2+34,Y,28,'#cfd3ff',{al:'l',a});txt(r[1],c-60,Y,fit(r[1],34,400,900),'#ffe27a',{w:900,a});if(i)txt(r[2],c+Z/2-30,Y,fit(r[2],25,275),'#fff',{al:'r',w:600,a});if(on_){txt('◀',c-286,Y,32,'#ffd85c');txt('▶',c+166,Y,32,'#ffd85c')}});
  if(!(cntT>0)&&!(contG&&SV.cont)){txt(CITY[city].r,c,y0+rows.length*rh+22,28,'#a8e8ff',{st:'#141236',sw:6})}
  const cw=(W-70)/4,y=486,h=420;let fr=pn.length-P.filter(p=>p.dev&&p.dev[0]==='g').length,kb=!P.some(p=>p.dev==='k1'),kb2=!kb&&!P.some(p=>p.dev==='k2');
  P.forEach((p,i)=>{const x=20+i*(cw+10),C=COL[i],m=x+cw/2;hit(x,y,cw,h,()=>{if(!p.on)join(P.some(q=>q.dev==='k1')?'k2':'k1');else if(p.dev&&p.dev[0]==='k'&&!p.ready){p.ready=true;sfx('ok')}});rr(x,y,cw,h,30,p.on?'#1d1b48f0':'#141236d0',p.on?C.c:'#5a5fa0',p.on?6:3);
@@ -872,7 +914,7 @@ function tick(dt){input(dt);stepSeats(dt);if(!paused){acc=Math.min(acc+dt,.1);wh
 function loop(t){requestAnimationFrame(loop);if(hold)return;const dt=Math.min(.1,(t-last)/1000||0);if(t-last<250){ft=lerp(ft,t-last,.03);if(++ftN>150&&ft>20.5&&!document.hidden){if(maxH>620){maxH=Math.min(maxH,cv.height);maxH=maxH>900?900:maxH>720?720:600;resize()}else PMAX=110;ftN=0;ft=16}}else ftN=0;last=t;tick(dt)}
 addEventListener('resize',resize);addEventListener('error',e=>{window.lastErr=e.message});
 resize();toLobby();
-window.__t={P,S,SV,CITY,step,draw,tick,act,startMatch,beginRound,toLobby,loadG,worth,mine,full_,setCity,mgStart,startAuc,newCard,useCard,evDo,payRent,resolve,hold:v=>hold=v,get L(){return L},get RING(){return RING},get mg(){return mg},get au(){return au},get s(){return{seq,cur,off,mode,phase,phT,round,era,paused,len,city,gm,selM,fnt,T,ft,h:cv.height,W}}};
+window.__t={P,S,SV,CITY,step,draw,tick,act,startMatch,beginRound,toLobby,loadG,worth,mine,full_,setCity,mgStart,startAuc,newCard,useCard,evDo,payRent,resolve,hold:v=>hold=v,phase:v=>{phase=v;phT=0},news:()=>doNews(),get L(){return L},get RING(){return RING},get mg(){return mg},get au(){return au},get asks(){return asks},get s(){return{seq,cur,off,mode,phase,phT,round,era,paused,len,city,gm,selM,fnt,T,ft,h:cv.height,W}}};
 if(document.fonts&&document.fonts.ready)Promise.all([document.fonts.load('800 40px Rubik','Город'),document.fonts.load('800 40px Rubik','A1')]).catch(()=>{}).then(()=>{TC.clear();WR.clear();SP.clear()});requestAnimationFrame(loop);
 
 </script></body></html>
