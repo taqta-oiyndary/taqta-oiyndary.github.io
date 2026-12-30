@@ -269,7 +269,7 @@ function items(W){for(const e of W.E){if(e.dead)continue;
   else if(e.k==='st'){e.x+=e.vx;e.y+=e.vy;if(e.g)e.vy+=e.g;if(--e.t<0||e.y>260||e.y<-40||!e.thru&&solid(W,Math.floor((e.x+3)/T),Math.floor((e.y+3)/T))){e.dead=1;ev(W,'puff',e.x,e.y);continue}for(const p of W.P)if(!p.bub&&!p.fin&&hit(p,PW,PH,e,e.w,e.h)){if(p.hold>0&&e.y<p.y){e.dead=1;break}if(p.inv<=0){down(W,p,'st');if(!e.keep)e.dead=1;break}}}
   else if(e.k==='wv'){e.x+=e.vx;if(--e.t<0||solid(W,Math.floor((e.x+5)/T),Math.floor((e.y+4)/T))){e.dead=1;continue}for(const p of W.P)if(!p.bub&&hit(p,PW,PH,e,e.w,e.h))down(W,p,'wv')}
  }
- for(const i in W.cr){const v=W.cr[i];if(v>0){if(--W.cr[i]===0)W.cr[i]=-170}else if(v<0&&++W.cr[i]===0)delete W.cr[i]}}
+ for(const i in W.cr){const v=W.cr[i];if(v>=1e9)continue;if(v>0){if(--W.cr[i]===0)W.cr[i]=-170}else if(v<0&&++W.cr[i]===0)delete W.cr[i]}}
 function boom(W,e){e.dead=1;const x=e.x+e.w/2,y=e.y+e.h/2;ev(W,'boom',x,y);
  const w=W.st.w,Q=[];for(let ty=Math.floor((y-26)/T);ty<=Math.floor((y+26)/T);ty++)for(let tx=Math.floor((x-26)/T);tx<=Math.floor((x+26)/T);tx++)if(tile(W,tx,ty)===CRK&&!W.cr[ty*w+tx])Q.push([tx,ty]);
  while(Q.length){const[a,b]=Q.pop(),i=b*w+a;if(tile(W,a,b)!==CRK||W.cr[i])continue;W.cr[i]=1e9;ev(W,'brk',a*T+8,b*T+8);Q.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}
@@ -571,7 +571,9 @@ function key(k,x,y){if(BTN[k]){R(g,x+2,y,8,12,BTN[k][0]);R(g,x,y+2,12,8,BTN[k][0
 function kt(s,x,y,col,al){const P=s.split(/\{(.+?)\}/),w=P.reduce((a,p,i)=>a+(i&1?(BTN[p]?14:p.length*8+7):p.length*8),0);let X=al==='c'?Math.round(x-w/2):al==='r'?x-w:x;P.forEach((p,i)=>{if(i&1)X+=key(p,X,y-2);else{if(p)tx(p,X,y,col||'#fff');X+=p.length*8}});return w}
 /* частицы */
 let PT=[],FT=[],shk=0;const part=(x,y,n,c,sp,gr,l)=>{for(let i=0;i<n;i++){const a=Math.random()*6.28,s=sp*(.4+Math.random()*.6);PT.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(gr?1:0),c:Array.isArray(c)?c[i%c.length]:c,l:l||26,m:l||26,g:gr||0,s:Math.random()<.4?2:1})}if(PT.length>260)PT.splice(0,PT.length-260)};
-const fly=(s,x,y,c)=>FT.push({s,x,y,c,l:50});
+/* частые «+1» рядом складываются в одну надпись; другая надпись на том же месте встаёт выше */
+const fly=(s,x,y,c)=>{const n=/^\+\d+$/.test(s)?+s:0,q=n&&FT.find(f=>f.n&&f.c===c&&f.l>8&&Math.abs(f.x-x)<34&&Math.abs(f.y-y)<40);if(q){q.n+=n;q.s='+'+q.n;q.l=50;q.y=Math.max(q.y,y-12);return}
+ for(let k=0;k<4&&FT.some(f=>Math.abs(f.x-x)<34&&Math.abs(f.y-y)<10);k++)y-=11;FT.push({s,x,y,c,l:50,n})};
 let dkC=null;
 function bgr(ti,cam,W){const b=BG[ti];g.drawImage(b.s,0,0);b.L.forEach((c,i)=>{const w=c.width,o=Math.floor(cam*[.12,.3,.55][i])%w;for(let x=-o;x<VW;x+=w)g.drawImage(c,x,0)});if(TH[ti].cl)for(let i=0;i<4;i++){const x=((i*170+40-cam*.2-(vf*.08))%600+600)%600-60,y=34+i%2*26+i*4;R(g,x,y+4,40,8,'#ffffffdd');R(g,x+8,y,18,6,'#ffffffdd');R(g,x+4,y+11,30,3,'#cfe4f8')}}
 let vf=0;const gap=(W,x,y)=>{const c=tile(W,x,y);return!(c===SOL||c===PIP)};
