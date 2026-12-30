@@ -62,6 +62,25 @@ const IN=(()=>{try{return window.parent!==window&&!!window.parent.__menu}catch(e
 if(/Xbox/i.test(navigator.userAgent)||/[?&]g=1/.test(location.search))window.KOSTER_SRV=window.PRY_SRV=1;/* подписи кнопками геймпада */
 try{navigator.gamepadInputEmulation='gamepad'}catch(e){}
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+/* дрифт стиков: страница видит геймпад уже исправленным. Одна память на меню и все игры.
+ Стик почти неподвижно стоит не в центре и наклонён слабо = это его «ноль», вычитаем. Наклон 0,6 и больше дрифтом не считаем никогда: так держит игрок.
+ Играешь крестовиной, а стик застыл = стик молчит, пока его по-настоящему не двинут */
+/*DRIFT*/const mkDr=()=>{const M={};
+ const stick=(k,x,y,t,dp)=>{let s=M[k];if(!s||t-s.seen>3000&&Math.hypot(x,y)<.1)s=M[k]={ax:x,ay:y,t0:t,seen:t,ox:0,oy:0,z:[],mu:null,mt:t,mx:x,my:y};
+  if(t-s.seen>500)s.t0=s.mt=t;s.seen=t;const m=Math.hypot(x,y);
+  if(Math.hypot(x-s.ax,y-s.ay)>(m<.3?.035:.02)){s.ax=x;s.ay=y;s.t0=t}
+  if(Math.hypot(x-s.mx,y-s.my)>.15){s.mx=x;s.my=y;s.mt=t}
+  const need=m<.1?300:m<.3?1600:m<.42?2200:m<.6?5000:1/0;
+  if(t-s.t0>need&&Math.hypot(s.ax-s.ox,s.ay-s.oy)>.03){s.ox=s.ax;s.oy=s.ay;s.z.push([s.ax,s.ay]);if(s.z.length>6)s.z.shift()}
+  if(dp){if(!s.dp&&t-s.mt>3000)s.mu=[x,y];s.dp=1}else s.dp=0;
+  if(s.mu){if(!dp&&Math.hypot(x-s.mu[0],y-s.mu[1])>.5)s.mu=null;else return[0,0]}
+  /* стик возвращается каждый раз в другое место: мёртвая зона шире */
+  let dz=.12;for(const z of s.z)dz=Math.max(dz,Math.hypot(z[0]-s.ox,z[1]-s.oy)+.06);dz=Math.min(dz,.4);
+  const f=(v,o)=>{const d=v-o;return Math.max(-1,Math.min(1,d>0?d/(1-o):d/(1+o)))},a=f(x,s.ox),b=f(y,s.oy);return Math.hypot(a,b)<dz?[0,0]:[a,b]};
+ return{fix(q,t){const p=i=>!!(q.buttons[i]&&q.buttons[i].pressed),a=q.axes,k=q.index+'|'+q.id,l=stick(k+'L',a[0]||0,a[1]||0,t,p(12)||p(13)||p(14)||p(15)),r=a.length>3?stick(k+'R',a[2]||0,a[3]||0,t,false):[];
+  return{index:q.index,id:q.id,connected:q.connected,mapping:q.mapping,timestamp:q.timestamp,buttons:q.buttons,vibrationActuator:q.vibrationActuator,axes:[...l,...r,...Array.from(a).slice(l.length+r.length)]}},
+  n:()=>new Set(Object.keys(M).filter(k=>Math.hypot(M[k].ox,M[k].oy)>.12&&performance.now()-M[k].seen<3000).map(k=>k.slice(0,-1))).size}};/*DRIFT*/
+{const D=IN&&window.parent.__dr||(window.__dr=mkDr()),raw=navigator.getGamepads;if(raw)try{navigator.getGamepads=()=>Array.from(raw.call(navigator)||[],q=>q&&q.connected?D.fix(q,performance.now()):q)}catch(e){}}
 let ptr=-1e9,dn=-1e9;const mv=d=>{ptr=performance.now();if(d===1)dn=ptr;if(IN)window.parent.__ptr(d)};if(!IN)window.__ptr=mv;
 for(const k of['pointermove','pointerdown','mousemove'])addEventListener(k,e=>{if(e.isTrusted&&(k==='pointerdown'||e.movementX||e.movementY))mv(k==='pointerdown'?1:0)},true);
 if(IN)return;
