@@ -37,9 +37,11 @@ const IN=(()=>{try{return window.parent!==window&&!!window.parent.__menu}catch(e
 if(/Xbox/i.test(navigator.userAgent)||/[?&]g=1/.test(location.search))window.KOSTER_SRV=window.PRY_SRV=1;/* подписи кнопками геймпада */
 try{navigator.gamepadInputEmulation='gamepad'}catch(e){}
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
-let ptr=-1e9;const mv=()=>{ptr=performance.now();if(IN)window.parent.__ptr()};if(!IN)window.__ptr=mv;
-for(const k of['pointermove','pointerdown','mousemove'])addEventListener(k,e=>{if(e.isTrusted&&(k==='pointerdown'||e.movementX||e.movementY))mv()},true);
+let ptr=-1e9,dn=-1e9;const mv=d=>{ptr=performance.now();if(d===1)dn=ptr;if(IN)window.parent.__ptr(d)};if(!IN)window.__ptr=mv;
+for(const k of['pointermove','pointerdown','mousemove'])addEventListener(k,e=>{if(e.isTrusted&&(k==='pointerdown'||e.movementX||e.movementY))mv(k==='pointerdown'?1:0)},true);
 if(IN)return;
+/* полный экран: просит меню при запуске игры любым способом, прямо в момент нажатия. Отказ браузера запоминаем (виден внизу списка игр) */
+window.__fsErr='';window.__fs=()=>{const e=document.documentElement;if(document.fullscreenElement||!e.requestFullscreen)return;try{const q=e.requestFullscreen({navigationUI:'hide'});if(q)q.then(()=>{window.__fsErr=''},x=>{if(!document.fullscreenElement)window.__fsErr=x.name+': '+x.message})}catch(x){window.__fsErr=String(x)}};
 /* B на приставке может работать как «назад»: не выпускаем из игры */
 let g=0;const push=()=>{if(!g){g=1;history.pushState(1,'')}};addEventListener('gamepadconnected',push);addEventListener('pointerdown',push);/* «назад» курсором Edge = к списку игр; а если это сама кнопка B в игре, остаёмся */
 let bT=-1e9;addEventListener('popstate',()=>{if(g)history.pushState(1,'');if(MENU&&window.__playing())setTimeout(()=>{const n=performance.now();if(n-ptr<6000||n-bT>1500)window.__home()},200)});
@@ -58,9 +60,9 @@ function exit(n,t){const on=n&&(!MENU||window.__playing());let v='';if(!on)h0=0;
 /* ездит курсор: выход одним щелчком, полный экран остаётся */
 function curs(){const on=MENU&&XB&&window.__playing()&&performance.now()-ptr<6000;if(!bk){if(!on)return;bk=document.createElement('button');bk.id='bkx';bk.textContent='◀ К списку игр';bk.style.cssText='position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);padding:2.4vh 4vw;border:0;border-radius:2.4vh;background:#ffd23e;color:#141236;font:800 4.6vh/1.2 Rubik,"Segoe UI",Arial,sans-serif;z-index:98;cursor:pointer';bk.onclick=()=>{ptr=-1e9;window.__home()};document.body.append(bk)}bk.style.display=on?'block':'none'}
 function tick(t){if(document.body){fit();hint();curs();let both=false;
- for(const q of(navigator.getGamepads?navigator.getGamepads():[])){if(!q||!q.connected)continue;const o=prev[q.index]||{a:1,r:1,s:1},b=i=>!!(q.buttons[i]&&q.buttons[i].pressed),c={a:b(0),r:b(11),s:b(9)};prev[q.index]=c;push();if(b(1))bT=performance.now();if(c.s&&!o.s)mT=performance.now()+5000;
-  /* ☰ не трогаем: её долгое нажатие открывает меню Edge с режимом геймпада. Полный экран по A только если это не щелчок курсором */
-  if(c.a&&!o.a)setTimeout(()=>{if(performance.now()-ptr>2500&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},120);
+ for(const q of(navigator.getGamepads?navigator.getGamepads():[])){if(!q||!q.connected)continue;const o=prev[q.index]||{a:1,r:1,s:1,x:1},b=i=>!!(q.buttons[i]&&q.buttons[i].pressed),c={a:b(0),r:b(11),s:b(9),x:b(2)||b(3)};prev[q.index]=c;push();if(b(1))bT=performance.now();if(c.s&&!o.s)mT=performance.now()+5000;
+  /* ☰ не трогаем: её долгое нажатие открывает меню Edge с режимом геймпада. A, X, Y в игре возвращают полный экран, если он слетел; не считаем щелчок курсором */
+  if((c.a&&!o.a)||(c.x&&!o.x))for(const d of[120,450])setTimeout(()=>{if(performance.now()-dn>600)window.__fs()},d);
   if(c.r&&!o.r)fi=(fi+1)%F.length;if(b(4)&&b(5))both=true}
  exit(both,performance.now())}
  requestAnimationFrame(tick)}
@@ -90,11 +92,11 @@ function show(){let r=R[cr];if(!r||r.a[pos[r.k]||0]!==sel){cr=R.findIndex(q=>q.k
 function restore(){const p=ls('x.pos'),id=Array.isArray(p)?p[1]:ls('x.last'),i=G.findIndex(g=>g.id===id);sel=i<0?R[0].a[0]:i;const r=R.findIndex(q=>Array.isArray(p)&&q.k===p[0]);if(r>=0&&R[r].a.includes(sel)){cr=r;pos[R[r].k]=R[r].a.indexOf(sel)}else cr=-1;show()}
 /* рисунок геймпада: горят две верхние кнопки */
 window.__pad=h=>`<svg style="height:${h}vh" viewBox="0 0 240 176"><path fill="#8b92cf" d="M52 40q3-20 26-21l12 1v22H52zM188 40q-3-20-26-21l-12 1v22h38z" opacity=".45"/><rect class="lb" x="34" y="30" width="66" height="25" rx="11" fill="#ffd23e"/><rect class="lb" x="140" y="30" width="66" height="25" rx="11" fill="#ffd23e"/><path fill="#e9ebff" d="M62 50h116c26 0 38 20 46 52 8 34 8 64-12 66-16 2-26-22-40-34-6-5-12-6-20-6H88c-8 0-14 1-20 6-14 12-24 36-40 34-20-2-20-32-12-66 8-32 20-52 46-52z"/><circle cx="68" cy="80" r="14" fill="#3a3f78"/><circle cx="146" cy="108" r="14" fill="#3a3f78"/><path fill="#3a3f78" d="M88 96h12v8h8v12h-8v8H88v-8h-8v-12h8z"/><circle cx="174" cy="66" r="7" fill="#f2b632"/><circle cx="174" cy="94" r="7" fill="#3fae49"/><circle cx="160" cy="80" r="7" fill="#3f7fe0"/><circle cx="188" cy="80" r="7" fill="#e0483f"/><text x="67" y="49" text-anchor="middle" font-size="18" font-weight="900" fill="#141236">LB</text><text x="173" y="49" text-anchor="middle" font-size="18" font-weight="900" fill="#141236">RB</text></svg>`;
-function help(n){$('h').innerHTML=n?`<span>Геймпадов: <b>${n}</b> · <b>▲ ▼</b> раздел · <b>◀ ▶</b> игра · <b>A</b> играть</span>${__pad(7.5)}<span>Из игры обратно сюда:<br>держи вместе <b>две верхние кнопки LB и RB</b></span>`:'<span>Нажми любую кнопку на геймпаде<br>На компьютере: стрелки и Enter, обратно сюда кнопка «Назад»</span>'}
-function play(pad){if(fr)return;const g=G[sel];sv('x.last',g.id);{const h=ls('x.hist');sv('x.hist',[g.id,...(Array.isArray(h)?h:[]).filter(i=>i!==g.id)].slice(0,12))}fr=document.createElement('iframe');fr.id='f';fr.allow='gamepad;fullscreen;autoplay;camera';fr.style.display='block';fr.onload=()=>{try{fr.contentWindow.focus()}catch(e){}};fr.src=g.id+'/?v='+g.v+(pad?'&g=1':'');document.body.append(fr);$('m').style.visibility='hidden';fr.focus();if(pad||np>0)splash()}
+function help(n){$('h').innerHTML=n?`<span>Геймпадов: <b>${n}</b> · <b>▲ ▼</b> раздел · <b>◀ ▶</b> игра · <b>A</b> играть</span>${__pad(7.5)}<span>Из игры обратно сюда:<br>держи вместе <b>две верхние кнопки LB и RB</b></span>${__fsErr?'<small style="font-size:1.6vh">экран: '+__fsErr.replace(/[<&]/g,'')+'</small>':''}`:'<span>Нажми любую кнопку на геймпаде<br>На компьютере: стрелки и Enter, обратно сюда кнопка «Назад»</span>'}
+function play(pad,auto){if(fr)return;if(!auto)__fs();const g=G[sel];sv('x.last',g.id);{const h=ls('x.hist');sv('x.hist',[g.id,...(Array.isArray(h)?h:[]).filter(i=>i!==g.id)].slice(0,12))}fr=document.createElement('iframe');fr.id='f';fr.allow='gamepad;fullscreen;autoplay;camera';fr.style.display='block';fr.onload=()=>{try{fr.contentWindow.focus()}catch(e){}};fr.src=g.id+'/?v='+g.v+(pad?'&g=1':'');document.body.append(fr);$('m').style.visibility='hidden';fr.focus();if(pad||np>0)splash()}
 let sT=0;function splash(){const s=$('s');s.innerHTML=__pad(38)+'<b>Как вернуться к списку игр</b><span>Держи вместе две <em>верхние</em> кнопки <em>LB</em> и <em>RB</em>, пока не выйдешь.<br>Курсор и меню Xbox не нужны.</span>';s.style.display='flex';clearTimeout(sT);sT=setTimeout(()=>s.style.display='none',3200)}
 window.__playing=()=>!!fr;
-window.__home=()=>{if(!fr)return;clearTimeout(sT);$('s').style.display='none';$('m').style.visibility='';/* фокус забираем до удаления игры, чтобы Edge не терял геймпад */$('m').focus();window.focus();fr.remove();fr=null;build();restore()};
+window.__home=()=>{if(!fr)return;clearTimeout(sT);$('s').style.display='none';$('m').style.visibility='';/* фокус забираем до удаления игры, чтобы Edge не терял геймпад */$('m').focus();window.focus();fr.remove();fr=null;build();restore();help(np)};
 const ok=()=>{const t=performance.now();if(t-lastM<110)return false;lastM=t;return true};
 const move=d=>{if(!ok())return;const r=R[cr],n=r.a.length;go(cr,((pos[r.k]||0)+d+n)%n)};
 const row=d=>{if(!ok())return;const n=(cr+d+R.length)%R.length;go(n,Math.min(pos[R[n].k]||0,R[n].a.length-1))};
@@ -105,5 +107,5 @@ function loop(){const D=[...(navigator.getGamepads?navigator.getGamepads():[])].
   if(c.a&&!o.a){play(true);break}}
  requestAnimationFrame(loop)}
 build();restore();loop();
-{const i=G.findIndex(g=>g.id===location.hash.slice(1));if(i>=0){history.replaceState(null,'',location.pathname);sel=i;show();play(false)}}
+{const i=G.findIndex(g=>g.id===location.hash.slice(1));if(i>=0){history.replaceState(null,'',location.pathname);sel=i;show();play(false,1)}}
 </script></body></html>

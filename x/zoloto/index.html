@@ -22,9 +22,11 @@ const IN=(()=>{try{return window.parent!==window&&!!window.parent.__menu}catch(e
 if(/Xbox/i.test(navigator.userAgent)||/[?&]g=1/.test(location.search))window.KOSTER_SRV=window.PRY_SRV=1;/* подписи кнопками геймпада */
 try{navigator.gamepadInputEmulation='gamepad'}catch(e){}
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
-let ptr=-1e9;const mv=()=>{ptr=performance.now();if(IN)window.parent.__ptr()};if(!IN)window.__ptr=mv;
-for(const k of['pointermove','pointerdown','mousemove'])addEventListener(k,e=>{if(e.isTrusted&&(k==='pointerdown'||e.movementX||e.movementY))mv()},true);
+let ptr=-1e9,dn=-1e9;const mv=d=>{ptr=performance.now();if(d===1)dn=ptr;if(IN)window.parent.__ptr(d)};if(!IN)window.__ptr=mv;
+for(const k of['pointermove','pointerdown','mousemove'])addEventListener(k,e=>{if(e.isTrusted&&(k==='pointerdown'||e.movementX||e.movementY))mv(k==='pointerdown'?1:0)},true);
 if(IN)return;
+/* полный экран: просит меню при запуске игры любым способом, прямо в момент нажатия. Отказ браузера запоминаем (виден внизу списка игр) */
+window.__fsErr='';window.__fs=()=>{const e=document.documentElement;if(document.fullscreenElement||!e.requestFullscreen)return;try{const q=e.requestFullscreen({navigationUI:'hide'});if(q)q.then(()=>{window.__fsErr=''},x=>{if(!document.fullscreenElement)window.__fsErr=x.name+': '+x.message})}catch(x){window.__fsErr=String(x)}};
 /* B на приставке может работать как «назад»: не выпускаем из игры */
 let g=0;const push=()=>{if(!g){g=1;history.pushState(1,'')}};addEventListener('gamepadconnected',push);addEventListener('pointerdown',push);/* «назад» курсором Edge = к списку игр; а если это сама кнопка B в игре, остаёмся */
 let bT=-1e9;addEventListener('popstate',()=>{if(g)history.pushState(1,'');if(MENU&&window.__playing())setTimeout(()=>{const n=performance.now();if(n-ptr<6000||n-bT>1500)window.__home()},200)});
@@ -43,9 +45,9 @@ function exit(n,t){const on=n&&(!MENU||window.__playing());let v='';if(!on)h0=0;
 /* ездит курсор: выход одним щелчком, полный экран остаётся */
 function curs(){const on=MENU&&XB&&window.__playing()&&performance.now()-ptr<6000;if(!bk){if(!on)return;bk=document.createElement('button');bk.id='bkx';bk.textContent='◀ К списку игр';bk.style.cssText='position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);padding:2.4vh 4vw;border:0;border-radius:2.4vh;background:#ffd23e;color:#141236;font:800 4.6vh/1.2 Rubik,"Segoe UI",Arial,sans-serif;z-index:98;cursor:pointer';bk.onclick=()=>{ptr=-1e9;window.__home()};document.body.append(bk)}bk.style.display=on?'block':'none'}
 function tick(t){if(document.body){fit();hint();curs();let both=false;
- for(const q of(navigator.getGamepads?navigator.getGamepads():[])){if(!q||!q.connected)continue;const o=prev[q.index]||{a:1,r:1,s:1},b=i=>!!(q.buttons[i]&&q.buttons[i].pressed),c={a:b(0),r:b(11),s:b(9)};prev[q.index]=c;push();if(b(1))bT=performance.now();if(c.s&&!o.s)mT=performance.now()+5000;
-  /* ☰ не трогаем: её долгое нажатие открывает меню Edge с режимом геймпада. Полный экран по A только если это не щелчок курсором */
-  if(c.a&&!o.a)setTimeout(()=>{if(performance.now()-ptr>2500&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},120);
+ for(const q of(navigator.getGamepads?navigator.getGamepads():[])){if(!q||!q.connected)continue;const o=prev[q.index]||{a:1,r:1,s:1,x:1},b=i=>!!(q.buttons[i]&&q.buttons[i].pressed),c={a:b(0),r:b(11),s:b(9),x:b(2)||b(3)};prev[q.index]=c;push();if(b(1))bT=performance.now();if(c.s&&!o.s)mT=performance.now()+5000;
+  /* ☰ не трогаем: её долгое нажатие открывает меню Edge с режимом геймпада. A, X, Y в игре возвращают полный экран, если он слетел; не считаем щелчок курсором */
+  if((c.a&&!o.a)||(c.x&&!o.x))for(const d of[120,450])setTimeout(()=>{if(performance.now()-dn>600)window.__fs()},d);
   if(c.r&&!o.r)fi=(fi+1)%F.length;if(b(4)&&b(5))both=true}
  exit(both,performance.now())}
  requestAnimationFrame(tick)}
